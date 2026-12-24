@@ -22,3 +22,5 @@ if __name__ == "__main__":
     kr = [{"od": a, "do": b, "kdo": k, "soubor": f} for i, (a, b, k) in enumerate(json.load(open(w+"kriky.json")) if os.path.exists(w+"kriky.json") else []) if os.path.exists(f := os.path.abspath(f"{w}kriky/{i:02}.wav"))]
     for k in kr: assert not any("pod" not in l and l["od"] < k["do"]-.05 and k["od"]+.05 < l["do"] for l in L), ("křik přes repliku", k)
     json.dump({"hlasy": hl, "prostory": D.get("prostory", []), "kriky": kr, "repliky": L}, open(w+"repliky.json", "w"), ensure_ascii=False, indent=1); print(len(L), "replik,", len(kr), "křiků")
+    p = "hlasy-postav/postavy.json"; H = json.load(open(p)) if os.path.exists(p) else {}; chybi = sorted({l["kdo"]+("-"+l["nalada"] if "nalada" in l else "") for l in L}-set(H))
+    if chybi: print("CHYBÍ HLASY, bez nich se namlouvání zastaví:", ", ".join(chybi))
