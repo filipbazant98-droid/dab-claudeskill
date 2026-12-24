@@ -1,0 +1,5 @@
+# od|do|kdo|nálada|text|efekt (nepovinný)|hlasitost v dB (nepovinná)|pod (věta zní pod cizí řečí)
+1.0|2.6|Eliška||Slyšel jsi tu ránu?
+2.8|4.2|Tomáš|krik|Všichni k zemi!
+4.5|6.5|Eliška||Tohle nebyla bouřka.
+3.0|6.8|Hlasatel||Obyvatelé centra ať zůstanou doma a nevycházejí ven.||-14|pod

@@ -1,0 +1,59 @@
+---
+name: dab
+description: Český AI dabing anime a videí s více postavami a emocemi. Použij, když uživatel chce nadabovat video, seriál nebo scénu do češtiny vlastními navrženými hlasy, včetně emocí, křiku, efektů a mixu do původní hudby. Klidné věty mluví místně OmniVoice, emoce předvádí Gemini.
+---
+# dab++: český AI dabing s emocemi
+
+Mluv s uživatelem česky, stručně a lidsky. Zvuk neslyšíš: měř, ukazuj a nech rozhodnout jeho sluch. Netvrď, že něco zní dobře.
+
+## 1. Než začneš
+**Video a práva.** Uživatel dodá vlastní video. Cizí díl je jen pro soukromé použití, na zveřejnění potřebuje souhlas držitele práv, i kdyby šlo jen o zvuk nebo překlad. Video, zvuk, překlad ani nahrávky neukládej do veřejného repozitáře.
+
+**Klíč Gemini.** Gemini předvádí emoce a poslechem vybírá nejlepší pokus. Každý uživatel potřebuje vlastní klíč.
+1. Ověř, jestli už funguje (nic nestojí): `curl -s -o /dev/null -w "%{http_code}" ${GEMINI_API_KEY:+-H "x-goog-api-key: $GEMINI_API_KEY"} https://generativelanguage.googleapis.com/v1beta/models`. 200 = funguje, 403 = chybí, 400 = neplatný.
+2. Když chybí, **hned vyzvi uživatele**, ať si ho zdarma vytvoří na https://aistudio.google.com/apikey a zadá ho takhle:
+   - **Cloud (claude.ai/code):** máš-li nástroj `request_credential`, zavolej ho s `host` = `generativelanguage.googleapis.com` a `header_name` = `x-goog-api-key`. Jinak ho uživatel přidá v nastavení prostředí mezi Network secrets se stejným hostitelem a hlavičkou.
+   - **Vlastní počítač:** uživatel si sám nastaví proměnnou `GEMINI_API_KEY` v terminálu, než spustí Claude.
+3. **Klíč nikdy nechtěj do chatu** a nezapisuj ho do souboru, logu, commitu ani paměti. Když ho tam uživatel přesto vloží, nepoužij ho, neopakuj a poraď mu ho v AI Studiu smazat a vytvořit nový.
+4. Bez klíče funguje vše kromě nových emocí a výběru poslechem.
+
+Bezplatné denní limity jsou malé. HTTP 429 = vyčerpáno, skripty zkusí další modely, jinak počkej na další den. Bezpečnostní filtry Googlu neobcházej.
+
+**Instalace.** `bash scripts/nainstaluj.sh` připraví tři prostředí a modely v `~/.dab` (desítky GB, potřebuje `git curl ffmpeg uv`). Pak `bash scripts/test.sh`. Bez grafické karty počítej u dvacetiminutového dílu s dny práce, 16 GB RAM je minimum a běžet smí jen jedna těžká úloha najednou.
+
+## 2. Projekt
+Založ složku projektu mimo tenhle repozitář, zkopíruj do ní `priklad/` a uprav:
+- `serial.json`: `postavy` (popis hlasu anglicky pro návrh, zkušební věta, případně stálý `efekt`: `televize`, `monstrum`, `duch`, `plna_pusa`), `nalady` („postava|nálada“ → název hlasu), `emoce` (jak má Gemini větu zahrát), `kriky_predlohy`, `vyslovnost`.
+- `work/<id>/dil.json`: `prostory` (od které sekundy je scéna v `pokoj`, `chodba`, `venku`) a `pisnicky` (nedabují se).
+
+Všechny příkazy se spouští ze složky projektu. `dab` = `bash <cesta ke skillu>/scripts/dab.sh`. Dlouhé kroky navazují tam, kde skončily.
+
+## 3. Hlasy (jednou na seriál)
+1. `dab hlasy Tomáš` navrhne dvě ukázky do `ukazky-hlasu/`. Pusť je uživateli, vybranou ulož `dab uloz-hlas Tomáš 1`. Hlasy skutečných lidí ani dabérů nekopíruj.
+2. `dab emoce-vzory`: Gemini každou emoci jednou zahraje, Seed-VC ji převlékne do hlasu postavy a uloží jako `Tomáš-g-vztek`. Funguje pak ve všech dílech.
+
+## 4. Jeden díl
+1. Video do `clips/<id>.mp4`, zvuk: `mkdir -p work/<id>/sep && ffmpeg -i clips/<id>.mp4 -vn -ar 44100 -ac 2 work/<id>/sep/orig.wav`.
+2. `dab <id> oddel` odstraní hlasy, hudba a efekty zůstanou.
+3. Napiš `work/<id>/preklad.txt`, řádky `od|do|kdo|nálada|text|efekt|hlasitost|pod`. Překládej volně, jak se mluví, s délkou podle originálu. Časy vezmi z titulků.
+4. `dab <id> scenar` sestaví scénář a doladí časy podle skutečné řeči.
+5. Věty rozděl na tři druhy:
+   - **klid** (bez nálady): `dab <id> klid`, slabé znovu `dab <id> oprav` (další kolo s jiným číslem: `oprav 200`),
+   - **emoce** (nálada vedoucí na hlas `g-…`): `dab <id> emoce`, pak `dab <id> vyber`,
+   - **křik a bojové pokřiky**: `dab <id> kriky-hledej`, křiky s postavami zapiš do `work/<id>/kriky.json` a spusť `dab <id> kriky`. Původní křik se převlékne do hlasu naší postavy.
+6. `dab <id> ukazka clips/<id>.mp4 60 90 ukazka.mp4` smíchá jen kus. Ukaž ho uživateli dřív než celý díl.
+7. `dab <id> mix clips/<id>.mp4 vystup/<id>.mp4` a `dab <id> kontrola vystup/<id>.mp4`. Věty na předělání smaž z `work/<id>/omni/` a namluv znovu.
+
+## 5. Pravidla kvality
+- Laťka: jako od profesionálních dabérů. Přirozenost má přednost před přesnou kopií melodie, nahrávky neohýbej ve výšce, zní to pak roboticky.
+- Každá postava má jeden uložený hlas ve všech scénách. Schválený hlas neměň.
+- Evropské hlasy jsou hlubší než japonské. Dívky a děti nedělej pisklavé.
+- Otázky na konci stoupají. Pauzy jen tam, kde se hodí.
+- Větu, kterou originál řekne v kuse, nahraj vcelku, i když ji titulky dělí.
+- Věty musí být dořečené. K textu se přidává „ Dobře.“ a pak se odstřihne, protože model polyká konec. Zbytky najde `scripts/ocasy.py`.
+- Pod dabingem nesmí být slyšet původní herec, hudba a efekty mají mít stálou hlasitost.
+- Když se věta nevejde, zkrať text, nezrychluj řeč.
+
+## 6. Na co pozor
+- Číslo nahrávky je pořadí věty ve scénáři. Po přidání nebo smazání věty se posunou, přejmenuj soubory.
+- Soubor, který čte běžící skript, nahrazuj přes nový soubor a přejmenování.

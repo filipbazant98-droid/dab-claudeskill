@@ -1,0 +1,11 @@
+{
+ "postavy": {
+  "Tomáš": {"popis": "male, young adult, low pitch", "text": "Nech mě být! Kolikrát ti to mám ještě říkat? Já už toho mám fakt dost!"},
+  "Eliška": {"popis": "female, young adult, moderate pitch", "text": "Poslouchej mě. Nemáme moc času, takže ti to vysvětlím jenom jednou, ano?"},
+  "Hlasatel": {"popis": "male, middle-aged, moderate pitch", "text": "Dobrý večer, vítejte u hlavních zpráv. Dnešní noc byla mimořádně neklidná.", "efekt": "televize"}
+ },
+ "nalady": {"Tomáš|krik": "g-vztek"},
+ "emoce": {"Tomáš-vztek": {"hlas": "Fenrir", "styl": "Mladý muž zuřivě křičí na nepřítele, z plných plic.", "text": "Tak dost! Nech ji na pokoji, slyšíš?! Tohle ti nedaruju!", "pul": 0}},
+ "kriky_predlohy": {"Tomáš": ["Tomáš-g-vztek", "Tomáš"]},
+ "vyslovnost": {"Joe": "Džou"}
+}
