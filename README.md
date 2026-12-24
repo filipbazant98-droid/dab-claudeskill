@@ -24,6 +24,9 @@ Hudba a efekty zůstávají z originálu, odstraní se jen původní hlasy. Cel�
 - Potřebuješ aspoň 16 GB RAM, desítky GB na disku a `git`, `curl`, `ffmpeg`, `uv`.
 - Zkoušeno na Linuxu.
 
+## Licence
+Kód a návod v tomhle repozitáři: [GPL-3.0](LICENSE). Můžeš je používat, upravovat i šířit, upravené verze ale zase pod GPL-3.0.
+
 ## Licence cizích částí
 Nejsou součástí repozitáře, stahují se při instalaci. Před jiným než soukromým použitím si je ověř:
 - model OmniVoice: CC-BY-NC, jen nekomerčně,
