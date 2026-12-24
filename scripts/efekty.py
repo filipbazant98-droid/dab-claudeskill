@@ -15,9 +15,9 @@ def duch(y, sr, sila=.14):
     ir = np.convolve(np.random.default_rng(2).standard_normal(len(T)), np.ones(7)/7, "same")*np.exp(-T/.6)*(T > .06); ir /= np.sqrt((ir**2).sum())
     v = np.pad(y, (0, n-len(y))); return (v+sila*fftconvolve(v, ir)[:n]).astype(np.float32)
 def plna_pusa(y, sr):
-    """Mluví s jídlem v puse: sykavky a výšky tlumené, huhňavé hloubky, hlasitost stejná."""
+    """Mluví s jídlem v puse: výšky tlumené, huhňavé hloubky, hlasitost stejná. Samo nestačí, zmuchlat se musí i text pro model („Fo je koufek ofut.“)."""
     y = np.asarray(y, np.float32); f = np.fft.rfftfreq(len(y), 1/sr)
-    g = 1/np.sqrt(1+(f/850)**5)+.05; g *= 1+.9*np.exp(-((f-280)/130)**2)-.55*np.exp(-((f-1000)/250)**2)
+    g = 1/np.sqrt(1+(f/2100)**4)+.05; g *= 1+.6*np.exp(-((f-280)/130)**2)-.45*np.exp(-((f-1100)/300)**2)
     v = np.fft.irfft(np.fft.rfft(y)*g, len(y)); return (v*np.sqrt(np.mean(y**2)/np.mean(v**2))).astype(np.float32)
 def televize(y, sr):
     """Reproduktor staré televize v pokoji: žádné basy, ořezané výšky, nosové středy, lehké přebuzení a ozvěna plastové skříně; hlasitost stejná."""

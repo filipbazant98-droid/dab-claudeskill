@@ -50,6 +50,7 @@ Všechny příkazy se spouští ze složky projektu. `dab` = `bash <cesta ke ski
 - Evropské hlasy jsou hlubší než japonské. Dívky a děti nedělej pisklavé.
 - Otázky na konci stoupají. Pauzy jen tam, kde se hodí.
 - Větu, kterou originál řekne v kuse, nahraj vcelku, i když ji titulky dělí.
+- Mluvení s plnou pusou nestačí udělat efektem `plna_pusa`. Zkomol i text pro model (z „To je kousek odtud.“ bude „Fo je koufek ofut.“) a dej uživateli na výběr pár stupňů.
 - Věty musí být dořečené. K textu se přidává „ Dobře.“ a pak se odstřihne, protože model polyká konec. Zbytky najde `scripts/ocasy.py`.
 - Pod dabingem nesmí být slyšet původní herec, hudba a efekty mají mít stálou hlasitost.
 - Když se věta nevejde, zkrať text, nezrychluj řeč.
