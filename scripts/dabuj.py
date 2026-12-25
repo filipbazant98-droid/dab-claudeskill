@@ -3,6 +3,7 @@ import json, os, re, subprocess, sys
 import librosa, numpy as np, parselmouth, soundfile as sf
 from parselmouth.praat import call
 from efekty import EFEKTY
+from efekt_original import podle_originalu
 from mistr import jas, sila, vyrovnej, odraz, okna
 SR = 48000; vid, video, out = sys.argv[1:4]
 w = f"work/{vid}"; J = json.load(open(f"{w}/repliky.json")); V, L = J["hlasy"], J["repliky"]
@@ -21,7 +22,7 @@ for i, l in enumerate(L):
     delka = librosa.effects.trim(y, top_db=38)[1][1]/SR
     if delka > slot+.1: long_.append(l["text"])
     y = vyrovnej(y, SR, np.median(JAS[skup(l)])); y *= 10**((-21+l.get("hlasitost", np.clip(.9*(hlas(l)-HLAS), -3, 5))-sila(y, SR))/20)  # šepot tišeji a křik silněji, jak to zahrál původní herec
-    if e := l.get("efekt", V[l["kdo"]].get("efekt")): y = EFEKTY[e](y, SR)  # až po hlasitosti, dozvuk by ji zkreslil
+    if e := l.get("efekt", V[l["kdo"]].get("efekt")): y = podle_originalu(y, SR, **e) if isinstance(e, dict) else EFEKTY[e](y, SR)  # až po hlasitosti, dozvuk by ji zkreslil
     a = int(l["od"]*SR); y = y[:n-a]; new[a:a+len(y)] += y
     kde = next((p for t, p in reversed(J.get("prostory", [])) if l["od"] >= t), "pokoj"); vrstvy.setdefault(kde, np.zeros(n, np.float32))[a:a+len(y)] += y
     print(f'{i:3} {l["kdo"]:10}{l["od"]:7} {delka:.2f}/{slot:.2f}s {l["text"]}')

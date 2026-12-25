@@ -48,6 +48,7 @@ Všechny příkazy se spouští ze složky projektu. `dab` = `bash <cesta ke ski
    - **klid** (bez nálady): `dab <id> klid`, slabé znovu `dab <id> oprav` (další kolo s jiným číslem: `oprav 200`),
    - **emoce** (nálada vedoucí na hlas `g-…`): nejdřív volba podle kapitoly 5, pak `dab <id> emoce` a `dab <id> vyber`,
    - **křik a bojové pokřiky**: `dab <id> kriky-hledej`, křiky s postavami zapiš do `work/<id>/kriky.json` a spusť `dab <id> kriky`. Původní křik se převlékne do hlasu naší postavy.
+   - **efekty podle originálu**: `dab <id> efekty` změří, komu hlas v originále doznívá déle než běžným postavám (duch, jeskyně, příšera), a odhadne sílu. Takové postavě přidej efekt v `serial.json`. `dab <id> efekty <postava> [půltóny]` vypíše profil barvy a dozvuku, který se dá vložit jako `"efekt": {...}`; příšeře hlas i sniž (půltóny záporně). Televizi ani telefon měření nepozná, sílu odhaduje jen zhruba a potřebuje aspoň tři věty. Výsledek vždy pusť uživateli.
 6. `dab <id> ukazka clips/<id>.mp4 60 90 ukazka.mp4` smíchá jen kus. Ukaž ho uživateli dřív než celý díl.
 7. `dab <id> mix clips/<id>.mp4 vystup/<id>.mp4` a `dab <id> kontrola vystup/<id>.mp4`. Věty na předělání smaž z `work/<id>/omni/` a namluv znovu.
 
