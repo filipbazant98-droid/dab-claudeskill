@@ -1,12 +1,12 @@
-"""Najde nahrávky, kde na konci zůstalo pomocné slovo „Dobře“ (DOBRE) nebo nesedí poslední slovo (KONEC?): ocasy.py work/<id>/omni/05.wav ... Text vezme z work/<id>/repliky.json."""
+"""Najde nahrávky, kde na konci zůstalo pomocné slovo „Dobře“ (DOBRE) nesedí poslední slovo (KONEC?) nebo se něco opakuje (NAVÍC): ocasy.py work/<id>/omni/05.wav ... Text vezme z work/<id>/repliky.json."""
 import json, os, sys, librosa
 from difflib import SequenceMatcher
 from faster_whisper import WhisperModel
 from namluv_klid import je_ocas, _holy_slova, vyslov
 def stav(prepis, text):
     a, b = _holy_slova(prepis), _holy_slova(text)
-    return "DOBRE " if je_ocas(prepis, text) else "KONEC?" if not a or not b or SequenceMatcher(None, "".join(a)[-8:], "".join(b)[-8:]).ratio() < .6 else "ok    "
-assert [stav(*x)[:2] for x in (("a šiny gamy. Drobt.", "A šinigami."), ("hnedé, student.", "student."), ("ani člověka, co by", "ani člověka, co by sám zlomil."), ("Tak dobře.", "Tak dobře."))] == ["DO", "ok", "KO", "ok"]
+    return "DOBRE " if je_ocas(prepis, text) else "NAVÍC " if len("".join(a)) > 1.4*len("".join(b))+2 else "KONEC?" if not a or not b or SequenceMatcher(None, "".join(a)[-8:], "".join(b)[-8:]).ratio() < .6 else "ok    "
+assert [stav(*x)[:2] for x in (("a šiny gamy. Drobt.", "A šinigami."), ("oči hnedé, student.", "Oči hnědé. Student..."), ("ani člověka, co by", "ani člověka, co by sám zlomil."), ("Tak dobře.", "Tak dobře."), ("a šiní gamy, a šiní gamy.", "...a šinigami."))] == ["DO", "ok", "KO", "ok", "NA"]
 if __name__ == "__main__":
     w = WhisperModel("small", compute_type="int8", cpu_threads=1); R = {}
     for f in sys.argv[1:]:
