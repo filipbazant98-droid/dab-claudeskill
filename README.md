@@ -1,6 +1,6 @@
 # dab++ Claude skill
 
-> 🚧 **Beta verze.** Na skillu se stále pracuje. Postup, skripty i výsledky se můžou měnit a něco nemusí fungovat.
+> 🚧 **Beta verze.** Na skillu se stále pracuje. Postup, skripty i výsledky se můžou měnit a něco nemusí fungovat. Do vydání finální verze se Claude jednou denně, když skill používáš, podívá na novinky a nabídne ti aktualizaci.
 
 Český AI dabing anime a videí s více postavami, emocemi, efekty a mixem do původní hudby. Řídí ho Claude, mluví za tebe [OmniVoice](https://huggingface.co/k2-fsa/OmniVoice) na tvém stroji a emoce předvádí Gemini.
 

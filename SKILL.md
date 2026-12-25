@@ -6,6 +6,11 @@ description: Český AI dabing anime a videí s více postavami a emocemi. Použ
 
 **Beta verze:** na skillu se stále pracuje, na začátku to uživateli jednou větou řekni.
 
+**Denní kontrola novinek.** Dokud je tu poznámka o beta verzi, jednou za den, kdy skill používáš, se před prací podívej, jestli nevyšla novější verze: `cd <složka skillu> && git fetch -q && git log --oneline HEAD..@{u}`.
+- Nic se nevypíše: máš poslední verzi, pokračuj a uživatele tím nezdržuj.
+- Vypíšou se změny: krátce řekni, co je nového, a zeptej se, jestli aktualizovat. Po souhlasu `git pull --ff-only` a znovu si přečti tenhle soubor. Rozdělaný díl nejdřív dokonči, nová verze může měnit postup.
+- Když složka není git klon, porovnej ji s https://github.com/filipbazant98-droid/dab-claudeskill. Když GitHub neodpovídá, pokračuj bez kontroly.
+
 Mluv s uživatelem česky, stručně a lidsky. Zvuk neslyšíš: měř, ukazuj a nech rozhodnout jeho sluch. Netvrď, že něco zní dobře.
 
 ## 1. Než začneš
