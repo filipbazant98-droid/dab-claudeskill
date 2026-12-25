@@ -1,6 +1,6 @@
 ---
 name: dab
-description: Český AI dabing anime a videí s více postavami a emocemi. Použij, když uživatel chce nadabovat video, seriál nebo scénu do češtiny vlastními navrženými hlasy, včetně emocí, křiku, efektů a mixu do původní hudby. Klidné věty mluví místně OmniVoice, emoce předvádí Gemini.
+description: Český AI dabing anime a videí s více postavami a emocemi. Použij, když uživatel chce nadabovat video, seriál nebo scénu do češtiny vlastními navrženými hlasy, včetně emocí, křiku, efektů a mixu do původní hudby. Klidné věty mluví místně OmniVoice, emoce hraje Gemini nebo místní S2 Pro podle toho, co uživatel vybere poslechem.
 ---
 # dab++: český AI dabing s emocemi
 
@@ -22,11 +22,11 @@ Mluv s uživatelem česky, stručně a lidsky. Zvuk neslyšíš: měř, ukazuj a
    - **Cloud (claude.ai/code):** máš-li nástroj `request_credential`, zavolej ho s `host` = `generativelanguage.googleapis.com` a `header_name` = `x-goog-api-key`. Jinak ho uživatel přidá v nastavení prostředí mezi Network secrets se stejným hostitelem a hlavičkou.
    - **Vlastní počítač:** uživatel si sám nastaví proměnnou `GEMINI_API_KEY` v terminálu, než spustí Claude.
 3. **Klíč nikdy nechtěj do chatu** a nezapisuj ho do souboru, logu, commitu ani paměti. Když ho tam uživatel přesto vloží, nepoužij ho, neopakuj a poraď mu ho v AI Studiu smazat a vytvořit nový.
-4. Bez klíče funguje vše kromě nových emocí a výběru poslechem.
+4. Bez klíče funguje vše kromě emocí od Gemini a výběru poslechem. Emoce pak nech celé na S2 Pro: `dab <id> volba-zapis zbytek`.
 
 Bezplatné denní limity jsou malé. HTTP 429 = vyčerpáno, skripty zkusí další modely, jinak počkej na další den. Bezpečnostní filtry Googlu neobcházej.
 
-**Instalace.** `bash scripts/nainstaluj.sh` připraví tři prostředí a modely v `~/.dab` (desítky GB, potřebuje `git curl ffmpeg uv`). Pak `bash scripts/test.sh`. Bez grafické karty počítej u dvacetiminutového dílu s dny práce, 16 GB RAM je minimum a běžet smí jen jedna těžká úloha najednou.
+**Instalace.** `bash scripts/nainstaluj.sh` připraví prostředí a modely v `~/.dab` (desítky GB, potřebuje `git curl ffmpeg uv cmake g++`). Uživateli předem řekni, že S2 Pro se sestavuje z cizího raného projektu s2.cpp a že je i OmniVoice jen pro nekomerční použití. Pak `bash scripts/test.sh`. Bez grafické karty počítej u dvacetiminutového dílu s dny práce, 16 GB RAM je minimum a běžet smí jen jedna těžká úloha najednou.
 
 ## 2. Projekt
 Založ složku projektu mimo tenhle repozitář, zkopíruj do ní `priklad/` a uprav:
@@ -46,12 +46,23 @@ Všechny příkazy se spouští ze složky projektu. `dab` = `bash <cesta ke ski
 4. `dab <id> scenar` sestaví scénář a doladí časy podle skutečné řeči.
 5. Věty rozděl na tři druhy:
    - **klid** (bez nálady): `dab <id> klid`, slabé znovu `dab <id> oprav` (další kolo s jiným číslem: `oprav 200`),
-   - **emoce** (nálada vedoucí na hlas `g-…`): `dab <id> emoce`, pak `dab <id> vyber`,
+   - **emoce** (nálada vedoucí na hlas `g-…`): nejdřív volba podle kapitoly 5, pak `dab <id> emoce` a `dab <id> vyber`,
    - **křik a bojové pokřiky**: `dab <id> kriky-hledej`, křiky s postavami zapiš do `work/<id>/kriky.json` a spusť `dab <id> kriky`. Původní křik se převlékne do hlasu naší postavy.
 6. `dab <id> ukazka clips/<id>.mp4 60 90 ukazka.mp4` smíchá jen kus. Ukaž ho uživateli dřív než celý díl.
 7. `dab <id> mix clips/<id>.mp4 vystup/<id>.mp4` a `dab <id> kontrola vystup/<id>.mp4`. Věty na předělání smaž z `work/<id>/omni/` a namluv znovu.
 
-## 5. Pravidla kvality
+## 5. Kdo zahraje emoci: volba uživatele
+Gemini hraje živě, ale umí vnést cizí přízvuk a hlas, který nesedí k postavě. S2 Pro mluví plynule rovnou hlasem postavy, ale křik mívá slabší. Co je lepší, se liší podle emoce, proto **rozhoduje uživatel, ne ty**:
+1. `dab <id> volba` připraví `volba-emoci.mp4`: u každé dosud nezvolené dvojice postava a emoce zazní jedna věta jako X a jako Y. Pořadí je náhodné.
+2. Pošli mu video a požádej o odpověď ve tvaru „1X 2Y 3=“ (= je nastejno). **Neříkej mu, co je co**, dokud nevybere, a nesnaž se ho ovlivnit měřením.
+3. `dab <id> volba-zapis 1X 2Y 3=` výběr uloží do `volby.json`. Pak mu prozraď, kdo vyhrál.
+4. `dab <id> emoce` každou větu pošle modelu, který u té postavy a emoce vyhrál. V dalších dílech se ptej jen na nové dvojice. Když uživatel rozhodovat nechce, `volba-zapis zbytek` doplní podle toho, co u stejné emoce zatím vyhrává.
+
+Když se mu výsledek přestane líbit, smaž dvojici z `volby.json` a nech ho vybrat znovu. Pro nový seriál `volby.json` zkopíruj, ať se zkušenost neztratí.
+
+**Text pro S2 se píše tak, jak se říká.** Scénář nech spisovný, převod dělá skript (sedm → sedum, jsem → sem). Další slova, která uživateli zní divně, přidej do `serial.json` jako `"mluvene": {"slovo": "jak se řekne"}`. Značky emocí jdou změnit v `"s2_znacky": {"g-vztek": "[angry] [shouting]"}`.
+
+## 6. Pravidla kvality
 - Laťka: jako od profesionálních dabérů. Přirozenost má přednost před přesnou kopií melodie, nahrávky neohýbej ve výšce, zní to pak roboticky.
 - Každá postava má jeden uložený hlas ve všech scénách. Schválený hlas neměň.
 - Evropské hlasy jsou hlubší než japonské. Dívky a děti nedělej pisklavé.
@@ -62,6 +73,6 @@ Všechny příkazy se spouští ze složky projektu. `dab` = `bash <cesta ke ski
 - Pod dabingem nesmí být slyšet původní herec, hudba a efekty mají mít stálou hlasitost.
 - Když se věta nevejde, zkrať text, nezrychluj řeč.
 
-## 6. Na co pozor
+## 7. Na co pozor
 - Číslo nahrávky je pořadí věty ve scénáři. Po přidání nebo smazání věty se posunou, přejmenuj soubory.
 - Soubor, který čte běžící skript, nahrazuj přes nový soubor a přejmenování.

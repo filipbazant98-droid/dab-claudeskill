@@ -1,6 +1,7 @@
 """Gemini vybere poslechem nejživější pokus každé věty: vyber.py <id> i,j,k. Vítěz jde z work/<id>/kand/ do omni/. Víc vět v jednom dotazu, bezplatný klíč jich má málo; pokusy jsou zamíchané, ať nerozhoduje pozice."""
 import glob, json, random, re, shutil, sys
 from poslech import mp3, zeptej
+from volba import volby
 MODELY = ["gemini-3.6-flash", "gemini-3.8-flash", "gemini-flash-latest", "gemini-3.7-flash", "gemini-3.5-flash", "gemini-3.5-flash-lite"]
 def precti(t):
     """{"3": {"nej": "B", "proč": "..."}} -> {3: ("B", "...")}"""
@@ -8,7 +9,8 @@ def precti(t):
 if __name__ == "__main__":
     assert precti('```json\n{"3": {"nej": "b", "proč": "živé"}}\n```') == {3: ("B", "živé")}
     w = f"work/{sys.argv[1]}/"; R = json.load(open(w+"repliky.json"))["repliky"]; I = [int(i) for i in sys.argv[2].split(",")]; K = {}
-    for i in I: K[i] = sorted(glob.glob(f"{w}kand/{i:02}_*.wav")); random.Random(i).shuffle(K[i])
+    S2 = lambda i: volby().get(f'{R[i]["kdo"]}|{R[i].get("nalada")}') == "s2"
+    for i in I: K[i] = sorted(glob.glob(f"{w}kand/{i:02}_{'s' if S2(i) else '[0-9]'}*.wav")); random.Random(i).shuffle(K[i])
     for i in I:
         if len(K[i]) == 1: shutil.copy(K[i][0], f"{w}omni/{i:02}.wav")
         if len(K[i]) < 2: print(i, "pokusů", len(K[i]), "není z čeho vybírat", flush=True)

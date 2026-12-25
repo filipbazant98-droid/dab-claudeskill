@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Připraví prostředí v ~/.dab (nebo $DAB_HOME): bash nainstaluj.sh [mix|omni|prevod|modely]. Bez parametru všechno, hotové přeskočí. Potřebuje git, curl, ffmpeg a uv.
+# Připraví prostředí v ~/.dab (nebo $DAB_HOME): bash nainstaluj.sh [mix|omni|prevod|modely|s2]. Bez parametru všechno, hotové přeskočí. Potřebuje git, curl, ffmpeg a uv, krok s2 i cmake a g++.
 set -euo pipefail
 D=${DAB_HOME:-$HOME/.dab}; mkdir -p "$D"; C=${1:-vse}; export HF_HUB_DISABLE_XET=1
 for p in git curl ffmpeg uv; do command -v $p >/dev/null || { echo "Chybí program $p (uv: https://docs.astral.sh/uv/)"; exit 1; }; done
@@ -16,5 +16,11 @@ fi
 if chci modely; then
   if [ ! -d "$D/roformer/models" ]; then mkdir -p "$D/roformer"; curl -fsSL https://codeload.github.com/KimberleyJensen/Mel-Band-Roformer-Vocal-Model/tar.gz/refs/heads/main | tar xz -C "$D/roformer" --strip-components=1; fi
   if [ ! -e "$D/roformer/MelBandRoformer.ckpt" ]; then curl -fL -o "$D/roformer/ckpt.cast" https://huggingface.co/KimberleyJSN/melbandroformer/resolve/main/MelBandRoformer.ckpt; mv "$D/roformer/ckpt.cast" "$D/roformer/MelBandRoformer.ckpt"; fi
+fi
+if chci s2; then  # S2 Pro: licence Fish Audio jen pro nekomerční použití
+  for p in cmake g++; do command -v $p >/dev/null || { echo "Chybí program $p (S2 Pro se sestavuje ze zdrojů)"; exit 1; }; done
+  mkdir -p "$D/s2"; [ -d "$D/s2/s2.cpp/.git" ] || git clone -q https://github.com/rodrigomatta/s2.cpp "$D/s2/s2.cpp"
+  if [ ! -x "$D/s2/s2.cpp/build/s2" ]; then git -C "$D/s2/s2.cpp" checkout -q 2c33261938da1a41d713768b1b391b4d368d7d2c; git -C "$D/s2/s2.cpp" submodule update -q --init --recursive; cmake -S "$D/s2/s2.cpp" -B "$D/s2/s2.cpp/build" -DCMAKE_BUILD_TYPE=Release >/dev/null; cmake --build "$D/s2/s2.cpp/build" --parallel 4 >/dev/null; fi
+  for f in tokenizer.json s2-pro-q6_k.gguf; do [ -e "$D/s2/$f" ] || { curl -fL --retry 5 -C - -o "$D/s2/$f.cast" "https://huggingface.co/rodrigomt/s2-pro-gguf/resolve/main/$f"; mv "$D/s2/$f.cast" "$D/s2/$f"; }; done
 fi
 echo "hotovo: $C (OmniVoice, Whisper a Seed-VC si své modely stáhnou při prvním spuštění)"

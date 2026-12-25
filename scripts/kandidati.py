@@ -9,7 +9,7 @@ for i in map(int, sys.argv[2].split(",")):
     if k not in hlasy: hlasy[k] = m.create_voice_clone_prompt(ref_audio=H+k+".wav", ref_text=J[k]["text_nahravky"])
     ok_ = 0; kratka = len(t.split()) <= 3; dal = min((x["od"] for x in R if x["od"] > l["od"]+.05 and "pod" not in x), default=1e9)
     strop = max(1.15, min(1.6, (dal-.01-l["od"])/d))  # kde je za větou ticho, smí být delší než originál
-    if glob.glob(f"{w}kand/{i:02}_*.wav"): continue  # po přerušení pokračuje, kde skončil
+    if glob.glob(f"{w}kand/{i:02}_[0-9]*.wav"): continue  # po přerušení pokračuje, kde skončil
     for p in range(N):
         if ok_ == dost: break
         torch.manual_seed(S+p); y = mluv(m, t, hlasy[k], d*(1+.04*p), class_temperature=.5+.1*(p % 3))
