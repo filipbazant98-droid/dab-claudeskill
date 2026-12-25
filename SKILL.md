@@ -4,6 +4,8 @@ description: Český AI dabing anime a videí s více postavami a emocemi. Použ
 ---
 # dab++: český AI dabing s emocemi
 
+**Beta verze:** na skillu se stále pracuje, na začátku to uživateli jednou větou řekni.
+
 Mluv s uživatelem česky, stručně a lidsky. Zvuk neslyšíš: měř, ukazuj a nech rozhodnout jeho sluch. Netvrď, že něco zní dobře.
 
 ## 1. Než začneš

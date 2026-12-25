@@ -1,5 +1,7 @@
 # dab++ Claude skill
 
+> 🚧 **Beta verze.** Na skillu se stále pracuje. Postup, skripty i výsledky se můžou měnit a něco nemusí fungovat.
+
 Český AI dabing anime a videí s více postavami, emocemi, efekty a mixem do původní hudby. Řídí ho Claude, mluví za tebe [OmniVoice](https://huggingface.co/k2-fsa/OmniVoice) na tvém stroji a emoce předvádí Gemini.
 
 > **Upozornění:** Postup vznikl a zkouší se na scénách z 1. epizody anime Bleach. Žádné video, zvuk, překlad ani hlasy z něj tu nejsou, příklad ve složce `priklad/` je vymyšlený. Dabing cizího díla je bez souhlasu držitele práv jen pro soukromé použití.
