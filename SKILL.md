@@ -55,12 +55,14 @@ Všechny příkazy se spouští ze složky projektu. `dab` = `bash <cesta ke ski
 Gemini hraje živě, ale umí vnést cizí přízvuk a hlas, který nesedí k postavě. S2 Pro mluví plynule rovnou hlasem postavy, ale křik mívá slabší. Co je lepší, se liší podle emoce, proto **rozhoduje uživatel, ne ty**:
 1. `dab <id> volba` připraví `volba-emoci.mp4`: u každé dosud nezvolené dvojice postava a emoce zazní jedna věta jako X a jako Y. Pořadí je náhodné.
 2. Pošli mu video a požádej o odpověď ve tvaru „1X 2Y 3=“ (= je nastejno). **Neříkej mu, co je co**, dokud nevybere, a nesnaž se ho ovlivnit měřením.
-3. `dab <id> volba-zapis 1X 2Y 3=` výběr uloží do `volby.json`. Pak mu prozraď, kdo vyhrál.
+3. `dab <id> volba-zapis 1X 2Y 3=` výběr uloží do `volby.json`. Pak mu prozraď, kdo vyhrál. Když se mu nelíbí ani jedna verze, dvojici nezapisuj a zkus jiný text (věta končící „...“ zní klidně), značku nebo vzor.
 4. `dab <id> emoce` každou větu pošle modelu, který u té postavy a emoce vyhrál. V dalších dílech se ptej jen na nové dvojice. Když uživatel rozhodovat nechce, `volba-zapis zbytek` doplní podle toho, co u stejné emoce zatím vyhrává.
 
 Když se mu výsledek přestane líbit, smaž dvojici z `volby.json` a nech ho vybrat znovu. Pro nový seriál `volby.json` zkopíruj, ať se zkušenost neztratí.
 
-**Text pro S2 se píše tak, jak se říká.** Scénář nech spisovný, převod dělá skript (sedm → sedum, jsem → sem). Další slova, která uživateli zní divně, přidej do `serial.json` jako `"mluvene": {"slovo": "jak se řekne"}`. **Silný křik** zesílí hlavně vzor, ne delší příkaz v textu. Ulož k postavě i hlas `<postava>-krik` (`hlasy-postav/<postava>-krik.wav` a jeho text v `postavy.json`) a bojovou větu napiš s „!!“, S2 pak dostane oba vzory. Nech uživatele poslechem potvrdit, že je síly dost.
+**Text pro S2 se píše tak, jak se říká.** Scénář nech spisovný, převod dělá skript (sedm → sedum, jsem → sem). Další slova, která uživateli zní divně, přidej do `serial.json` jako `"mluvene": {"slovo": "jak se řekne"}`. **Délku S2 nedodrží**, mluví rychle, kolem 6 slabik za vteřinu. Spočítej, jak dlouho herec v originále opravdu mluví, a je-li text kratší než asi tři čtvrtiny, napiš delší přirozenou větu. Hotovou řeč nenatahuj. Text pak uprav v `preklad.txt` a pusť znovu `dab <id> scenar`.
+
+**Silný křik** zesílí hlavně vzor, ne delší příkaz v textu. Ulož k postavě i hlas `<postava>-krik` (`hlasy-postav/<postava>-krik.wav` a jeho text v `postavy.json`) a bojovou větu napiš s „!!“, S2 pak dostane oba vzory. Nech uživatele poslechem potvrdit, že je síly dost.
 
 Značky emocí jdou změnit v `"s2_znacky": {"g-vztek": "[angry] [shouting]"}`.
 
