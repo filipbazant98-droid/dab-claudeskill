@@ -12,7 +12,7 @@ for i, l in enumerate(json.load(open(w+"/repliky.json"))["repliky"]):
     if k not in hlasy: hlasy[k] = m.create_voice_clone_prompt(ref_audio=H+k+".wav", ref_text=J[k]["text_nahravky"]), _f0(librosa.load(H+k+".wav", sr=24000)[0], 24000)[2]
     pr, stred = hlasy[k]; cil = d = l["do"]-l["od"]; best = None
     def znamka(y):
-        q = klid(y, stred, cil, l["text"], l.get("vzor")); c = srozumitelnost(y, l["text"]) if q[1] else 0
+        q = klid(y, stred, cil, l["text"], l.get("vzor"), "zivy" in J[k]); c = srozumitelnost(y, l["text"]) if q[1] else 0
         u = dozneni(y); z = dojezd(y, 24000); p = pauza(y, 24000, l["text"]); return q[0]+8*(1-c)+20*(u > -35)+6*(z < 40)+10*p+50*(c == 0), {**q[1], "rozumět": round(c, 2), "konec dB": round(float(u)), "dojezd": z, "pauza": round(p, 2)}
     if "oprav" in a:  # druhé kolo: jen slabé věty, nový pokus musí být lepší než dosavadní
         y = librosa.load(cesta, sr=24000)[0]; best = (*znamka(y), y, "původní")
@@ -20,7 +20,7 @@ for i, l in enumerate(json.load(open(w+"/repliky.json"))["repliky"]):
     nejvic = int(a["oprav"]) if "oprav" in a else 6 if l["text"].endswith(("?", "?!")) else 4
     for pokus in range(nejvic+8):
         if pokus >= nejvic and best[0] < 50: break  # navíc jen když má každý pokus zbylé „Dobře“  # otázka se povede jen občas
-        torch.manual_seed(seed+pokus); y = mluv(m, l["text"], pr, d)
+        torch.manual_seed(seed+pokus); y = mluv(m, l["text"], pr, d, **({"class_temperature": .7} if "zivy" in J[k] else {}))
         q = znamka(y)
         if best is None or q[0] < best[0]: best = (*q, y, pokus)
         if best[0] < 1.8: break

@@ -30,14 +30,19 @@ Bezplatné denní limity jsou malé. HTTP 429 = vyčerpáno, skripty zkusí dal�
 
 ## 2. Projekt
 Založ složku projektu mimo tenhle repozitář, zkopíruj do ní `priklad/` a uprav:
-- `serial.json`: `postavy` (popis hlasu anglicky pro návrh, zkušební věta, případně stálý `efekt`: `televize`, `monstrum`, `duch`, `plna_pusa`), `nalady` („postava|nálada“ → název hlasu), `emoce` (jak má Gemini větu zahrát), `kriky_predlohy`, `vyslovnost`.
+- `serial.json`: `postavy` (popis hlasu anglicky pro návrh, zkušební věta, případně stálý `efekt`: `televize`, `monstrum`, `duch`, `plna_pusa`), `nalady` („postava|nálada“ → název hlasu), `emoce` (jak má Gemini větu zahrát), `vzory6` (šest vět pro živý hlas), `kriky_predlohy`, `vyslovnost`.
 - `work/<id>/dil.json`: `prostory` (od které sekundy je scéna v `pokoj`, `chodba`, `venku`) a `pisnicky` (nedabují se).
 
 Všechny příkazy se spouští ze složky projektu. `dab` = `bash <cesta ke skillu>/scripts/dab.sh`. Dlouhé kroky navazují tam, kde skončily.
 
 ## 3. Hlasy (jednou na seriál)
 1. `dab hlasy Tomáš` navrhne dvě ukázky do `ukazky-hlasu/`. Pusť je uživateli, vybranou ulož `dab uloz-hlas Tomáš 1`. Hlasy skutečných lidí ani dabérů nekopíruj.
-2. `dab emoce-vzory`: Gemini každou emoci jednou zahraje, Seed-VC ji převlékne do hlasu postavy a uloží jako `Tomáš-g-vztek`. Funguje pak ve všech dílech.
+2. **Živý hlas pro klidné věty** (`dab vzor6 Eliška`): ukázku z bodu 1 přečetl model sám a věty podle ní zní jako předčítání. Proto nech Gemini zahrát šest vět **v jednom kuse** (kolem 20 s, jeden dotaz z denního limitu) a OmniVoice podle nich namluví zbytek. V poslechu naslepo obstál vedle samotného Geminiho, jednou ho i porazil.
+   - Zadání piš do `serial.json` do `vzory6`: `hlas` (hlas Gemini), `styl` (věk, povaha a situace), `text` a případně `rychlost`. Povahu postavy si dohledej nebo odvoď ze scény, bez ní zní věty stejně. Věty ber s různou náladou, klidně přímo z dílu, dají se pak z nahrávky i vystřihnout.
+   - Pusť uživateli `ukazky-hlasu/Eliška-g6.wav` a po schválení `dab uloz-hlas Eliška g6`. Přepíše to dosavadní hlas postavy, nahrávky se starým hlasem smaž z `omni/` a namluv znovu.
+   - Věk dělá hlavně `styl` („hlas osmileté holčičky, vysoký a drobný, ale ne pisklavý“), jemně doladí `rychlost` (1.06 = o 6 % výš a mladší). Filtry na výšku a barvu nepoužívej, zní kovově.
+   - Hlas od Gemini už nepřevlékej přes Seed-VC, převod srazí živost zhruba na polovinu. Když text zní knižně, přepiš ho tak, jak by to postava řekla v dané chvíli.
+3. `dab emoce-vzory`: Gemini každou emoci jednou zahraje, Seed-VC ji převlékne do hlasu postavy a uloží jako `Tomáš-g-vztek`. Funguje pak ve všech dílech.
 
 ## 4. Jeden díl
 1. Video do `clips/<id>.mp4`, zvuk: `mkdir -p work/<id>/sep && ffmpeg -i clips/<id>.mp4 -vn -ar 44100 -ac 2 work/<id>/sep/orig.wav`.

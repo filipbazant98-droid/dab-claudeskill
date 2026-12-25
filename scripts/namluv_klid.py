@@ -8,13 +8,15 @@ def nacti():
     import torch; from omnivoice import OmniVoice
     m = OmniVoice.from_pretrained("k2-fsa/OmniVoice", device_map="cpu", dtype=torch.float32); b = torch.bfloat16; m.llm.to(b); m.audio_heads.to(b)
     m.llm.register_forward_pre_hook(lambda _, a, k: (a, {**k, "inputs_embeds": k["inputs_embeds"].to(b)}), with_kwargs=True); return m
-def klid(y, stred, d, text, vzor=None):
+def klid(y, stred, d, text, vzor=None, zivy=False):
     """Trest za neklidnou větu: daleko od běžné výšky postavy, velký rozkmit, nedořečený konec, jiná délka. Menší je lepší.
-    vzor: změřený projev z jiného podání téže věty, má přednost před obecnými pravidly."""
+    vzor: změřený projev z jiného podání téže věty, má přednost před obecnými pravidly.
+    zivy: hlas je zahraný vzor (vzor6.py), velký rozkmit je u něj žádoucí a plochý pokus špatný."""
     t = librosa.effects.trim(y, top_db=38)[0]; f = _f0(t, 24000) if len(t) > 4800 else None
     if not f: return 99., {}
     s, m = f[1], f[2]; roz = np.percentile(s, 90)-np.percentile(s, 10); kon = np.mean(s[-8:])-m; r = len(t)/24000/d
     volno, malo = (14, 7) if "!" in text else (10, 5)  # pod "malo" to zní jako předčítání, v originále herci kolísají o 5 až 12
+    if zivy: volno, malo = 18, 8  # poslechem vyhrál pokus s rozkmitem 14
     delka = math.log(r)/.08 if r > 1 else -math.log(r)/(.25 if d < 1.6 else .08)  # krátké zvolání smí být kratší, delší než záběr ne
     if vzor and d > .9: volno, malo = min(14, vzor["rozkmit"]+3), max(4, min(9, vzor["rozkmit"]-3))
     konec = max(0, abs(kon-vzor["konec"])-3)/2 if vzor and "konec" in vzor and not (text.endswith("?") and vzor["konec"] < 0) else max(0, 3-kon)/1.5 if text.endswith(("?", "?!")) else 0 if text.endswith("...") else max(0, kon+5)/2
@@ -66,6 +68,7 @@ def srozumitelnost(y, text):
     if je_ocas(t, text): return 0.  # neodstřižené „Dobře“; samotná shoda ho v delší větě nepozná
     return difflib.SequenceMatcher(None, _holy(text), _holy(t)).ratio()
 if __name__ == "__main__":
+    veta = lambda r: np.sin(np.cumsum(2*np.pi*220*2**(r/24*np.sin(np.arange(48000)/6000))/24000)); z_ = lambda r, ziv: klid(veta(r), 12*np.log2(2.2), 2, "Věta...", zivy=ziv)[0]; assert z_(14, True) < z_(2, True) and z_(14, True) < z_(14, False)  # živý vzor chce melodii
     s = np.sin(np.arange(24000)/20); assert dozneni(s) > -5 and dozneni(np.r_[s, np.zeros(2400)]) < -60
     v = np.r_[s, np.zeros(4800), s[:4800]]; assert len(uklid(v)) <= 28800 and len(uklid(s)) == len(s) and len(uklid(np.r_[s, np.zeros(480), s[:4800]])) == 29280  # přívažek pryč, souvislá řeč a krátká mezera zůstávají
     assert je_ocas("Podle svědků dobře.", "Podle svědků") and not je_ocas("Tak dobře.", "Tak dobře.") and not je_ocas("", "a") and je_ocas("a šiny gamy. Drobt.", "A šinigami.")

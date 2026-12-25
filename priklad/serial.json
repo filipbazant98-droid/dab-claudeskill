@@ -6,6 +6,7 @@
  },
  "nalady": {"Tomáš|krik": "g-vztek"},
  "emoce": {"Tomáš-vztek": {"hlas": "Fenrir", "styl": "Mladý muž zuřivě křičí na nepřítele, z plných plic.", "text": "Tak dost! Nech ji na pokoji, slyšíš?! Tohle ti nedaruju!", "pul": 0}},
+ "vzory6": {"Eliška": {"hlas": "Aoede", "styl": "Mladá žena, rozhodná a trochu nervózní. Od tichého varování přes netrpělivost až k úlevě.", "text": "Ticho. Slyšel jsi to taky? Někdo je na chodbě. Nemáme moc času, tak mě dobře poslouchej! Počkej... to je jenom kočka. Páni, já se tak lekla!", "rychlost": 1}},
  "kriky_predlohy": {"Tomáš": ["Tomáš-g-vztek", "Tomáš"]},
  "vyslovnost": {"Joe": "Džou"}
 }
