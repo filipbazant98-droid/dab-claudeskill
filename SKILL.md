@@ -40,12 +40,15 @@ Hlas postavy vzniká ze **živého vzoru**: Gemini ji zahraje jako herec a OmniV
 1. **Zjisti, kdo postava je.** Dohledej na internetu všechno, co hlas ovlivní: věk (i na kolik vypadá), povahu, původ, vztahy, jak mluví a oslovuje ostatní, jaká je v klidu, ve vzteku a ve strachu. Fakta zapiš do `postavy.md` v projektu i se zdrojem. Co jsi nenašel, odvoď ze scény a označ jako odhad. Když síť web nepustí, stačí výsledky vyhledávače.
 2. **Zadání napiš do `serial.json` do `vzory6`**: `hlas` (hlas Gemini, u jedné postavy pořád stejný), `styl` (věk, povaha a situace z bodu 1 a nakonec „Nálada po celou dobu jediná: …“), `text` a případně `rychlost`.
    - **6 až 10 vět v jedné nahrávce a v jedné náladě** (kolem 20-30 s, jeden dotaz z denního limitu). Smíchané nálady dělají z hlasu průměr.
-   - Základ `Eliška` je klid. Každá další nálada je samostatný vzor `Eliška-g-vztek`, `Eliška-g-strach`… se stejným hlasem Gemini. V `nalady` pak `"Eliška|krik": "g-vztek"`.
-   - Věty ber přímo z dílu, dají se z nahrávky i vystřihnout. Piš je, jak by je postava řekla, a jména tak, jak se čtou.
+   - Základ `Eliška` je klid. **Nálady mají stejný hlas i stejné věty, mění se jen hra**, takže je nezapisuj zvlášť: `Eliška-g-vztek` si všechno vezme ze základu. Skript zná vztek, agrese, smutek, strach, lek, radost, krik, slabe, sepot a ironie, další přidej do `nalady_hry` („nálada“ → pokyn herci). V `nalady` pak `"Eliška|krik": "g-krik"`.
+   - Věty proto vol tak, aby dávaly smysl klidně, naštvaně, smutně i se strachem („Přišli až k nám domů. Řekni mi, co mám dělat.“). Piš je, jak by je postava řekla, a jména tak, jak se čtou.
    - Věk dělá hlavně `styl` („hlas osmileté holčičky, vysoký a drobný, ale ne pisklavý“), jemně doladí `rychlost` (1.06 = o 6 % výš a mladší). Filtry na výšku a barvu nepoužívej, zní kovově.
 3. `dab vzor6 Eliška` nahraje vzor do `ukazky-hlasu/Eliška-g6.wav`.
 4. **Pohlídej přízvuk, než cokoli namluvíš.** Přízvuk ze vzoru se přenese do každé věty. `dab prizvuk ukazky-hlasu/Eliška-g6.wav` ukáže slova, která přepis slyšel jinak, a nechá Gemini vypsat cizí výslovnost. Je to jen síto a slabší model (`flash-lite`) dal desítku i nahrávce, které přepis zčásti nerozuměl. Při podezření smaž `gemini/vzor6/Eliška.wav` a nahraj znovu, případně s jiným hlasem Gemini nebo bez slova, které mu nejde.
-5. Vzor pusť uživateli a výslovně se zeptej na přízvuk. Po schválení `dab uloz-hlas Eliška g6`. Přepíše to dosavadní hlas postavy, nahrávky se starým hlasem smaž z `omni/` a namluv znovu.
+5. Vzor pusť uživateli a výslovně se zeptej na přízvuk. Po schválení `dab uloz-hlas Eliška g6`.
+6. **Až pak nálady**, ať se nenahrávají ke hlasu, který neprojde: `dab vzor6 Eliška-g` nahraje všechny (deset dotazů), `dab vzor6 Eliška-g-vztek` jednu. Když limit nestačí, jdou první ty, které díl potřebuje. `dab stejny-hlas Eliška` porovná otisk hlasu se základem i s ostatními postavami, je to ale jen síto. Zkontroluj i přízvuk, pusť je uživateli za sebou se základem a zeptej se, jestli je to pořád tentýž člověk. Pak `dab uloz-hlas Eliška-g-vztek g6`.
+
+Nové uložení přepíše dosavadní hlas postavy, nahrávky se starým hlasem smaž z `omni/` a namluv znovu.
 
 Hlas od Gemini nepřevlékej přes Seed-VC, převod srazí živost zhruba na polovinu. **Bez klíče Gemini** navrhne dvě ukázky místní model: `dab hlasy Tomáš` a `dab uloz-hlas Tomáš 1`, takový hlas ale zní spíš jako předčítání. Emoce pro něj umí dodat `dab emoce-vzory` (Gemini zahraje, Seed-VC převlékne do hlasu postavy).
 

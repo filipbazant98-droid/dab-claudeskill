@@ -10,10 +10,10 @@ ZADANI = """Jsi rodilý Čech a fonetik. Poslechni si nahrávku českého dabér
 Text: %s
 Odpověz přesně ve tvaru JSON: {"rodily": 0-10, "chyby": [{"slovo": "...", "co": "..."}]} kde 10 = nerozeznatelné od rodilého Čecha."""
 if __name__ == "__main__":
-    from faster_whisper import WhisperModel; from poslech import mp3, zeptej
-    V = json.load(open("serial.json"))["vzory6"]; w = WhisperModel("mobiuslabsgmbh/faster-whisper-large-v3-turbo", compute_type="int8", cpu_threads=4)
+    from faster_whisper import WhisperModel; from poslech import mp3, zeptej; from vzor6 import zadani
+    S = json.load(open("serial.json")); w = WhisperModel("mobiuslabsgmbh/faster-whisper-large-v3-turbo", compute_type="int8", cpu_threads=4)
     for f in sys.argv[1:]:
-        t = V[re.sub(r"(-g6)?(\.\d+)?\.wav$", "", os.path.basename(f))]["text"]; s, i = w.transcribe(librosa.load(f, sr=16000)[0], language=None, temperature=0); p, jinak = shoda(t, " ".join(x.text for x in s)); print(f"{f}: jazyk {i.language} {i.language_probability:.2f}, správně slov {p:.0%}, jinak: {jinak}", flush=True)
+        t = zadani(re.sub(r"(-g6)?(\.\d+)?\.wav$", "", os.path.basename(f)), S)["text"]; s, i = w.transcribe(librosa.load(f, sr=16000)[0], language=None, temperature=0); p, jinak = shoda(t, " ".join(x.text for x in s)); print(f"{f}: jazyk {i.language} {i.language_probability:.2f}, správně slov {p:.0%}, jinak: {jinak}", flush=True)
         for m in ("gemini-3.6-flash", "gemini-3.5-flash", "gemini-3.5-flash-lite"):
             try: print("  ", m, re.sub(r"\s+", " ", zeptej(ZADANI % t, [("Nahrávka:", mp3(f))], m, 0)), flush=True); break
             except (SystemExit, OSError) as e: print("  ", m, str(e)[:50].replace("\n", " "), flush=True)

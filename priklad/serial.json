@@ -29,13 +29,7 @@
   "Eliška": {
    "hlas": "Aoede",
    "styl": "Mladá žena, 24 let, novinářka, rozhodná, zvyklá velet, pod tlakem mluví stručně a potichu. Nálada po celou dobu jediná: soustředěný klid, tiše vysvětluje kolegovi plán.",
-   "text": "Dobře mě poslouchej. Nemáme moc času, tak to řeknu jenom jednou. Hlídač chodí kolem každých deset minut. Půjdeme zadním vchodem, ten nikdy nezamykají. Ty zůstaneš u dveří. Kdyby někdo šel, stačí dvakrát zaklepat. A žádný hrdinství, jasný?",
-   "rychlost": 1
-  },
-  "Eliška-g-vztek": {
-   "hlas": "Aoede",
-   "styl": "Mladá žena, 24 let, novinářka, rozhodná, zvyklá velet. Nálada po celou dobu jediná: vztek, kolega ji zradil a ona na něj křičí.",
-   "text": "Ty ses snad zbláznil! Já ti věřila! Víš vůbec, co jsi udělal?! Celou dobu jsi mi lhal do očí! Nesahej na mě! Zmiz odsud! A už se nikdy nevracej!",
+   "text": "Dobře mě poslouchej. Nemáme moc času. Oni už vědí, že jsme tady. Hlídač právě prošel kolem dveří. Já jsem ti to říkala celou dobu. Teď už se nedá vrátit. Půjdeš první a já hned za tebou. A nikam mi nechoď sám.",
    "rychlost": 1
   }
  },
