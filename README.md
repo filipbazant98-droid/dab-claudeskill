@@ -15,7 +15,7 @@ Pak v Claude Code napiš třeba „nadabuj mi tohle video do češtiny“. Claud
 ## Jak to funguje
 | Věta | Kdo ji řekne |
 |---|---|
-| Klidný rozhovor | OmniVoice hlasem postavy, podle šesti vět, které mu Gemini předem zahraje v jednom kuse |
+| Klidný rozhovor | OmniVoice hlasem postavy, podle šesti až deseti vět, které Gemini předem zahraje v jedné nahrávce a jedné náladě podle profilu postavy |
 | Emoce | Gemini, nebo S2 Pro. U každé emoce každé postavy si naslepo pustíš obě verze a skill si zapamatuje, která vyhrála |
 | Křik, bojový pokřik | Původní křik převlečený do hlasu postavy |
 

@@ -8,7 +8,7 @@ def volej(cesta, telo, cekej=100):
         try: return json.load(urllib.request.urlopen(urllib.request.Request(URL+cesta, json.dumps(telo).encode(), {"Content-Type": "application/json", **KLIC}), timeout=cekej))
         except urllib.error.HTTPError as e:
             t = e.read().decode()[:600]
-            if e.code in (429, 500, 503) and pokus < 2 and "limit: 0" not in t: time.sleep(15*(pokus+1)); continue
+            if e.code in (429, 500, 503) and pokus < 2 and "limit: 0" not in t and "per day" not in t: time.sleep(15*(pokus+1)); continue
             raise SystemExit(f"{cesta}: HTTP {e.code} {t}")
 def zvuk(o):
     """Najde v odpovědi zvuk, ať je zanořený kdekoli."""

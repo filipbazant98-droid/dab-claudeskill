@@ -1,12 +1,51 @@
 {
  "postavy": {
-  "Tomáš": {"popis": "male, young adult, low pitch", "text": "Nech mě být! Kolikrát ti to mám ještě říkat? Já už toho mám fakt dost!"},
-  "Eliška": {"popis": "female, young adult, moderate pitch", "text": "Poslouchej mě. Nemáme moc času, takže ti to vysvětlím jenom jednou, ano?"},
-  "Hlasatel": {"popis": "male, middle-aged, moderate pitch", "text": "Dobrý večer, vítejte u hlavních zpráv. Dnešní noc byla mimořádně neklidná.", "efekt": "televize"}
+  "Tomáš": {
+   "popis": "male, young adult, low pitch",
+   "text": "Nech mě být! Kolikrát ti to mám ještě říkat? Já už toho mám fakt dost!"
+  },
+  "Eliška": {
+   "popis": "female, young adult, moderate pitch",
+   "text": "Poslouchej mě. Nemáme moc času, takže ti to vysvětlím jenom jednou, ano?"
+  },
+  "Hlasatel": {
+   "popis": "male, middle-aged, moderate pitch",
+   "text": "Dobrý večer, vítejte u hlavních zpráv. Dnešní noc byla mimořádně neklidná.",
+   "efekt": "televize"
+  }
  },
- "nalady": {"Tomáš|krik": "g-vztek"},
- "emoce": {"Tomáš-vztek": {"hlas": "Fenrir", "styl": "Mladý muž zuřivě křičí na nepřítele, z plných plic.", "text": "Tak dost! Nech ji na pokoji, slyšíš?! Tohle ti nedaruju!", "pul": 0}},
- "vzory6": {"Eliška": {"hlas": "Aoede", "styl": "Mladá žena, rozhodná a trochu nervózní. Od tichého varování přes netrpělivost až k úlevě.", "text": "Ticho. Slyšel jsi to taky? Někdo je na chodbě. Nemáme moc času, tak mě dobře poslouchej! Počkej... to je jenom kočka. Páni, já se tak lekla!", "rychlost": 1}},
- "kriky_predlohy": {"Tomáš": ["Tomáš-g-vztek", "Tomáš"]},
- "vyslovnost": {"Joe": "Džou"}
+ "nalady": {
+  "Tomáš|krik": "g-vztek"
+ },
+ "emoce": {
+  "Tomáš-vztek": {
+   "hlas": "Fenrir",
+   "styl": "Mladý muž zuřivě křičí na nepřítele, z plných plic.",
+   "text": "Tak dost! Nech ji na pokoji, slyšíš?! Tohle ti nedaruju!",
+   "pul": 0
+  }
+ },
+ "vzory6": {
+  "Eliška": {
+   "hlas": "Aoede",
+   "styl": "Mladá žena, 24 let, novinářka, rozhodná, zvyklá velet, pod tlakem mluví stručně a potichu. Nálada po celou dobu jediná: soustředěný klid, tiše vysvětluje kolegovi plán.",
+   "text": "Dobře mě poslouchej. Nemáme moc času, tak to řeknu jenom jednou. Hlídač chodí kolem každých deset minut. Půjdeme zadním vchodem, ten nikdy nezamykají. Ty zůstaneš u dveří. Kdyby někdo šel, stačí dvakrát zaklepat. A žádný hrdinství, jasný?",
+   "rychlost": 1
+  },
+  "Eliška-g-vztek": {
+   "hlas": "Aoede",
+   "styl": "Mladá žena, 24 let, novinářka, rozhodná, zvyklá velet. Nálada po celou dobu jediná: vztek, kolega ji zradil a ona na něj křičí.",
+   "text": "Ty ses snad zbláznil! Já ti věřila! Víš vůbec, co jsi udělal?! Celou dobu jsi mi lhal do očí! Nesahej na mě! Zmiz odsud! A už se nikdy nevracej!",
+   "rychlost": 1
+  }
+ },
+ "kriky_predlohy": {
+  "Tomáš": [
+   "Tomáš-g-vztek",
+   "Tomáš"
+  ]
+ },
+ "vyslovnost": {
+  "Joe": "Džou"
+ }
 }
