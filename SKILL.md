@@ -57,13 +57,17 @@ Hlas od Gemini nepřevlékej přes Seed-VC, převod srazí živost zhruba na pol
 2. `dab <id> oddel` odstraní hlasy, hudba a efekty zůstanou.
 3. Napiš `work/<id>/preklad.txt`, řádky `od|do|kdo|nálada|text|efekt|hlasitost|pod`. Překládej volně, jak se mluví, s délkou podle originálu. Časy vezmi z titulků.
 4. `dab <id> scenar` sestaví scénář a doladí časy podle skutečné řeči.
-5. Věty rozděl na tři druhy:
+5. **Role nech zahrát rovnou Gemini**, zní to nejlíp a jde to i zdarma. `dab <id> hraj` spojí věty po nejvýš deseti od jedné postavy v jedné náladě, Gemini je zahraje v jednom kuse a skript je rozstříhá na repliky. Dvacetiminutový díl má kolem čtyřiceti nahrávek, tedy asi dva dny limitu zdarma, po obnovení ho pusť znovu. Potřebuje zadání postavy ve `vzory6`.
+   - Nejdřív jen první klidnou skupinu každé postavy (`dab <id> hraj Eliška_1 Tomáš_1`), zkontroluj `dab prizvuk work/<id>/hra/Eliška_1.wav` a pusť uživateli. Zbytek až po schválení, ať se neplýtvá limitem.
+   - `dab stejny-hlas Eliška` hlídá, že další nahrávky zní jako tentýž člověk. Větu „moc dlouhá“ zkrať v překladu, „NEJISTÝ STŘIH“ poslechni a nahraj znovu.
+   - Druhý účet kvůli limitu nepoužívej, Google obcházení limitů zakazuje.
+6. Co Gemini nezahraje (limit, bezpečnostní filtr, slabý křik), udělají místní modely. Zbylé věty rozděl na tři druhy, příkaz `emoce` by přepsal i věty z `hraj`, proto ho pouštěj jen když je nepoužíváš:
    - **klid** (bez nálady): `dab <id> klid`, slabé znovu `dab <id> oprav` (další kolo s jiným číslem: `oprav 200`),
    - **emoce** (nálada vedoucí na hlas `g-…`): nejdřív volba podle kapitoly 5, pak `dab <id> emoce` a `dab <id> vyber`,
    - **křik a bojové pokřiky**: `dab <id> kriky-hledej`, křiky s postavami zapiš do `work/<id>/kriky.json` a spusť `dab <id> kriky`. Původní křik se převlékne do hlasu naší postavy.
    - **efekty podle originálu**: `dab <id> efekty` změří, komu hlas v originále doznívá déle než běžným postavám (duch, jeskyně, příšera), a odhadne sílu. Takové postavě přidej efekt v `serial.json`. `dab <id> efekty <postava> [půltóny]` vypíše profil barvy a dozvuku, který se dá vložit jako `"efekt": {...}`; příšeře hlas i sniž (půltóny záporně). Televizi ani telefon měření nepozná, sílu odhaduje jen zhruba a potřebuje aspoň tři věty. Výsledek vždy pusť uživateli.
-6. `dab <id> ukazka clips/<id>.mp4 60 90 ukazka.mp4` smíchá jen kus. Ukaž ho uživateli dřív než celý díl.
-7. `dab <id> mix clips/<id>.mp4 vystup/<id>.mp4` a `dab <id> kontrola vystup/<id>.mp4`. Věty na předělání smaž z `work/<id>/omni/` a namluv znovu.
+7. `dab <id> ukazka clips/<id>.mp4 60 90 ukazka.mp4` smíchá jen kus. Ukaž ho uživateli dřív než celý díl.
+8. `dab <id> mix clips/<id>.mp4 vystup/<id>.mp4` a `dab <id> kontrola vystup/<id>.mp4`. Věty na předělání smaž z `work/<id>/omni/` a namluv znovu.
 
 ## 5. Kdo zahraje emoci: volba uživatele
 Gemini hraje živě, ale umí vnést cizí přízvuk a hlas, který nesedí k postavě. S2 Pro mluví plynule rovnou hlasem postavy, ale křik mívá slabší. Co je lepší, se liší podle emoce, proto **rozhoduje uživatel, ne ty**:
