@@ -16,7 +16,7 @@ if __name__ == "__main__":
     from namluv_klid import dojezd, dozneni, srozumitelnost, vyslov
     J = json.load(open(H+"postavy.json")); w = f"work/{sys.argv[1]}/"; R = json.load(open(w+"repliky.json"))["repliky"]; os.makedirs(w+"kand", exist_ok=True)
     for i in map(int, sys.argv[2].split(",")):
-        l = R[i]; krik = "!!" in l["text"] and l["kdo"]+"-krik" in J; zvuk, prepis = vzor(l["kdo"], J, krik); znacka = "[angry] [screaming]" if krik else ZNACKY.get(l["nalada"], "")
+        l = R[i]; krik = "!!" in l["text"] and l["kdo"]+"-krik" in J; zvuk, prepis = vzor(l["kdo"], J, krik); znacka = "[angry] [screaming]" if krik else ZNACKY.get(f"{l['kdo']}|{l['nalada']}", ZNACKY.get(l["nalada"], ""))
         for p in range(int(sys.argv[3]) if len(sys.argv) > 3 else 2):
             c = f"{w}kand/{i:02}_s{p}.wav"
             if os.path.exists(c): continue

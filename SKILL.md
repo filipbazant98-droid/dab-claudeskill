@@ -65,7 +65,7 @@ Když se mu výsledek přestane líbit, smaž dvojici z `volby.json` a nech ho v
 
 **Silný křik** zesílí hlavně vzor, ne delší příkaz v textu. Ulož k postavě i hlas `<postava>-krik` (`hlasy-postav/<postava>-krik.wav` a jeho text v `postavy.json`) a bojovou větu napiš s „!!“, S2 pak dostane oba vzory. Nech uživatele poslechem potvrdit, že je síly dost.
 
-Značky emocí jdou změnit v `"s2_znacky": {"g-vztek": "[angry] [shouting]"}`.
+Značky emocí jdou změnit v `"s2_znacky": {"g-vztek": "[angry] [shouting]", "Eliška|g-lek": "[amazed] [soft voice]"}`, i jen pro jednu postavu. Než emoci zavrhneš, ujasni si, co věta opravdu je: udivená otázka a leknutí potřebují jinou značku i jinou interpunkci.
 
 ## 6. Pravidla kvality
 - Laťka: jako od profesionálních dabérů. Přirozenost má přednost před přesnou kopií melodie, nahrávky neohýbej ve výšce, zní to pak roboticky.
