@@ -1,8 +1,15 @@
-"""Najde nahrávky, kde na konci zůstalo pomocné slovo „Dobře“: ocasy.py soubor.wav ... (text ve vedlejším argumentu není potřeba, vypíše poslední slova přepisu)."""
-import sys, librosa
+"""Najde nahrávky, kde na konci zůstalo pomocné slovo „Dobře“ (DOBRE) nebo nesedí poslední slovo (KONEC?): ocasy.py work/<id>/omni/05.wav ... Text vezme z work/<id>/repliky.json."""
+import json, os, sys, librosa
+from difflib import SequenceMatcher
 from faster_whisper import WhisperModel
+from namluv_klid import je_ocas, _holy_slova, vyslov
+def stav(prepis, text):
+    a, b = _holy_slova(prepis), _holy_slova(text)
+    return "DOBRE " if je_ocas(prepis, text) else "KONEC?" if not a or not b or SequenceMatcher(None, "".join(a)[-8:], "".join(b)[-8:]).ratio() < .6 else "ok    "
+assert [stav(*x)[:2] for x in (("a šiny gamy. Drobt.", "A šinigami."), ("hnedé, student.", "student."), ("ani člověka, co by", "ani člověka, co by sám zlomil."), ("Tak dobře.", "Tak dobře."))] == ["DO", "ok", "KO", "ok"]
 if __name__ == "__main__":
-    w = WhisperModel("small", compute_type="int8", cpu_threads=1)
+    w = WhisperModel("small", compute_type="int8", cpu_threads=1); R = {}
     for f in sys.argv[1:]:
+        s = os.path.dirname(os.path.dirname(os.path.abspath(f)))+"/repliky.json"; R.setdefault(s, json.load(open(s))["repliky"]); c = R[s][int(os.path.basename(f).split(".")[0].split("_")[0])]["text"]
         t = " ".join(x.text for x in w.transcribe(librosa.load(f, sr=16000)[0], language="cs", temperature=0, max_new_tokens=200)[0]).strip()
-        print(("DOBRE " if "dob" in t.lower().split(" ")[-1][:4] else "ok    ")+f.split("/")[-1], "|", t, flush=True)
+        print(stav(t, vyslov(c)), f.split("/")[-1], "|", t, "|", c, flush=True)

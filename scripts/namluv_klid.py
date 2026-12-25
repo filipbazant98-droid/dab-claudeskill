@@ -34,7 +34,7 @@ def mluv(m, text, pr, d, **kw):
     return uklid(bez_ocasu(librosa.effects.trim(y, top_db=38)[0]))
 def je_ocas(prepis, text=""):
     """Končí přepis pomocným slovem „dobře“, které v textu není?"""
-    p = lambda t: (_holy_slova(t) or [""])[-1][:3]; return p(prepis) == "dob" != p(text)
+    p = lambda t: difflib.SequenceMatcher(None, (_holy_slova(t) or [""])[-1], "dobre").ratio() >= .6 or (_holy_slova(t) or [""])[-1][:3] == "dob"; return p(prepis) and not p(text)  # přepis slyší i „drobt“
 def _holy_slova(t): return re.sub("[^a-z ]", " ", unicodedata.normalize("NFD", t.lower()).encode("ascii", "ignore").decode()).split()
 def bez_ocasu(y):
     """Najde pomocné „dobře“ přepisem a řízne v nejtišším místě před ním. Když tam ticho není, nechá ho být a větu vyřadí srozumitelnost()."""
@@ -68,5 +68,5 @@ def srozumitelnost(y, text):
 if __name__ == "__main__":
     s = np.sin(np.arange(24000)/20); assert dozneni(s) > -5 and dozneni(np.r_[s, np.zeros(2400)]) < -60
     v = np.r_[s, np.zeros(4800), s[:4800]]; assert len(uklid(v)) <= 28800 and len(uklid(s)) == len(s) and len(uklid(np.r_[s, np.zeros(480), s[:4800]])) == 29280  # přívažek pryč, souvislá řeč a krátká mezera zůstávají
-    assert je_ocas("Podle svědků dobře.", "Podle svědků") and not je_ocas("Tak dobře.", "Tak dobře.") and not je_ocas("", "a")
+    assert je_ocas("Podle svědků dobře.", "Podle svědků") and not je_ocas("Tak dobře.", "Tak dobře.") and not je_ocas("", "a") and je_ocas("a šiny gamy. Drobt.", "A šinigami.")
     VYSLOVNOST.update({"Joe": "Džou"}); assert vyslov("Ahoj Joe") == "Ahoj Džou"
