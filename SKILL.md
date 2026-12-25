@@ -60,7 +60,9 @@ Gemini hraje živě, ale umí vnést cizí přízvuk a hlas, který nesedí k po
 
 Když se mu výsledek přestane líbit, smaž dvojici z `volby.json` a nech ho vybrat znovu. Pro nový seriál `volby.json` zkopíruj, ať se zkušenost neztratí.
 
-**Text pro S2 se píše tak, jak se říká.** Scénář nech spisovný, převod dělá skript (sedm → sedum, jsem → sem). Další slova, která uživateli zní divně, přidej do `serial.json` jako `"mluvene": {"slovo": "jak se řekne"}`. Značky emocí jdou změnit v `"s2_znacky": {"g-vztek": "[angry] [shouting]"}`.
+**Text pro S2 se píše tak, jak se říká.** Scénář nech spisovný, převod dělá skript (sedm → sedum, jsem → sem). Další slova, která uživateli zní divně, přidej do `serial.json` jako `"mluvene": {"slovo": "jak se řekne"}`. **Silný křik** zesílí hlavně vzor, ne delší příkaz v textu. Ulož k postavě i hlas `<postava>-krik` (`hlasy-postav/<postava>-krik.wav` a jeho text v `postavy.json`) a bojovou větu napiš s „!!“, S2 pak dostane oba vzory. Nech uživatele poslechem potvrdit, že je síly dost.
+
+Značky emocí jdou změnit v `"s2_znacky": {"g-vztek": "[angry] [shouting]"}`.
 
 ## 6. Pravidla kvality
 - Laťka: jako od profesionálních dabérů. Přirozenost má přednost před přesnou kopií melodie, nahrávky neohýbej ve výšce, zní to pak roboticky.
