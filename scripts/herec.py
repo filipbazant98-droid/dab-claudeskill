@@ -1,6 +1,6 @@
 """Celou roli zahraje Gemini a nahrávka se rozstříhá na věty: herec.py <id> [postava | postava-g-nálada | postava_1 (jen první skupina) ...]. Věty ze scénáře spojí po nejvýš deseti od jedné postavy v jedné náladě, jedna skupina = jeden dotaz. Hraje podle zadání z "vzory6" (vzor6.py), nahrávky zůstávají ve work/<id>/hra/, věty jdou do work/<id>/omni/. Nejisté věty nepřepíše, jen vypíše. Hotové nahrávky přeskočí, takže jde pustit znovu po obnovení limitu."""
 import difflib, json, os, sys, unicodedata, re, librosa, numpy as np, soundfile as sf
-from vzor6 import zadani, rychlost, M
+from vzor6 import zadani, rychlost, modely
 def skupiny(R, vet=10, sekund=35):
     """{(jméno, pořadí): [čísla vět]} po sobě jdoucí věty téže postavy a nálady."""
     G = {}
@@ -41,7 +41,7 @@ if __name__ == "__main__":
         if sys.argv[2:] and not {k, f"{k}_{n}"} & set(sys.argv[2:]): continue
         f = f"{w}hra/{k}_{n}.wav"; T = [vyslov(R[i]["text"]) for i in I]; popis = f[:-3]+"json"; v = zadani(k, S)
         if os.path.exists(f) and json.load(open(popis)) != T: print(f"{k} {n}: text se od nahrávky změnil, smaž {f} a pusť znovu"); chybi.append(f"{k} {n}"); continue
-        for m in () if os.path.exists(f) else M:
+        for m in () if os.path.exists(f) else modely(v):
             try: zahraj(v["hlas"], C+"Hraje, nečte. Jsou to samostatné repliky ze scény, mezi nimi vždycky vteřina úplného ticha, pořád stejný hlas. "+v["styl"], "\n\n".join(T), f, m); json.dump(T, open(popis, "w"), ensure_ascii=False); break
             except SystemExit as e: print(k, n, m, str(e)[-160:].replace("\n", " "), flush=True)
         if not os.path.exists(f): chybi.append(f"{k} {n}"); continue

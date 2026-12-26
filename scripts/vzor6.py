@@ -19,6 +19,8 @@ def zadani(k, S):
     if k in V: return V[k]
     p, n = k.rsplit("-g-", 1); v = V[p]; assert J in v["styl"], f"{p}: styl má končit „{J}…“"
     return {**v, "styl": v["styl"].split(J)[0]+"Hlas, věk i barva zůstávají přesně stejné jako v klidu, mění se jen hra. "+J+{**NALADY, **S.get("nalady_hry", {})}[n]}
+def modely(v): return [v["model"]] if "model" in v else M  # týž hlas zní u každého modelu jinak, schválený se proto dá připnout
+assert modely({}) == M and modely({"model": "x"}) == ["x"]
 def rozepis(a, S): return [x for k in a for x in ([k+"-"+n for n in {**NALADY, **S.get("nalady_hry", {})}] if k.endswith("-g") else [k])]
 def rychlost(v):
     """Rychlejší přehrání omladí hlas a zvýší ho bez kovového zvuku; víc než o pětinu už zní nepřirozeně."""
@@ -30,7 +32,7 @@ if __name__ == "__main__":
     S = json.load(open("serial.json")); os.makedirs("gemini/vzor6", exist_ok=True); os.makedirs("ukazky-hlasu", exist_ok=True); chybi = []; p = "gemini/vzor6/modely.json"; K = json.load(open(p)) if os.path.exists(p) else {}
     for k in rozepis(sys.argv[1:] or S.get("vzory6", {}), S):
         v = zadani(k, S); r = rychlost(v); z = f"gemini/vzor6/{k}.wav"; prvni = K.get(k.rsplit("-g-", 1)[0])  # stejný hlas zní u každého modelu trochu jinak, nálady proto nejdřív zkusí model základu
-        for m in () if os.path.exists(z) else sorted(M, key=lambda x: x != prvni):
+        for m in () if os.path.exists(z) else sorted(modely(v), key=lambda x: x != prvni):
             try: zahraj(v["hlas"], C+"Hraje, nečte. Věty jdou v jednom kuse, mezi nimi krátká pauza, pořád stejný hlas. "+v["styl"], v["text"], z, m); K[k] = m; json.dump(K, open(p, "w"), ensure_ascii=False, indent=1); break
             except SystemExit as e: print(k, m, str(e)[-260:].replace("\n", " "), flush=True)
         if not os.path.exists(z): chybi.append(k); continue
