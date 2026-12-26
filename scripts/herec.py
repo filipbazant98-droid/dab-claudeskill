@@ -16,7 +16,10 @@ def strih(y, sr, slova, vety):
     m = [None]*len(P)
     for t, a, b, c, d in difflib.SequenceMatcher(None, [p[0] for p in P], [s[0] for s in S], autojunk=False).get_opcodes():
         if t == "equal" or (t == "replace" and b-a == d-c): m[a:b] = range(c, d)
-    I = [[m[j] for j, p in enumerate(P) if p[1] == i] for i in range(len(vety))]; sh = [np.mean([difflib.SequenceMatcher(None, w, S[x][0]).ratio() if x is not None else 0 for w, x in zip(hole(v), q)]) for v, q in zip(vety, I)]
+    I = [[m[j] for j, p in enumerate(P) if p[1] == i] for i in range(len(vety))]
+    def rozumet(v, q):
+        x = [j for j in q if j is not None]; return difflib.SequenceMatcher(None, "".join(hole(v)), "".join(s[0] for s in S[min(x):max(x)+1]), autojunk=False).ratio() if x else 0  # po písmenech, přepis občas slova spojí
+    sh = [rozumet(v, q) for v, q in zip(vety, I)]
     n = int(.02*sr); e = np.array([np.sqrt((y[k:k+n]**2).mean()) for k in range(0, len(y)-n+1, n)]); ticho = e < e.max()*10**(-35/20); R = [0]
     for i in range(len(vety)-1):
         a = [x for x in I[i] if x is not None]; b = [x for x in I[i+1] if x is not None]
