@@ -24,7 +24,7 @@ for i, l in enumerate(L):
     y = vyrovnej(y, SR, np.median(JAS[skup(l)])); y *= 10**((-21+l.get("hlasitost", np.clip(.9*(hlas(l)-HLAS), -3, 5))-sila(y, SR))/20)  # šepot tišeji a křik silněji, jak to zahrál původní herec
     if e := l.get("efekt", V[l["kdo"]].get("efekt")): y = podle_originalu(y, SR, **e) if isinstance(e, dict) else EFEKTY[e](y, SR)  # až po hlasitosti, dozvuk by ji zkreslil
     a = int(l["od"]*SR); y = y[:n-a]; new[a:a+len(y)] += y
-    kde = next((p for t, p in reversed(J.get("prostory", [])) if l["od"] >= t), "pokoj"); vrstvy.setdefault(kde, np.zeros(n, np.float32))[a:a+len(y)] += y
+    kde = next((p[-1] for p in reversed(J.get("prostory", [])) if l["od"] >= p[0]), "pokoj"); vrstvy.setdefault(kde, np.zeros(n, np.float32))[a:a+len(y)] += y
     print(f'{i:3} {l["kdo"]:10}{l["od"]:7} {delka:.2f}/{slot:.2f}s {l["text"]}')
 for k in J.get("kriky", []):  # původní křik převlečený do hlasu postavy (prevod.py), hlasitost podle originálu; dozvuk už v sobě má
     a, b = int(k["od"]*SR), int(k["do"]*SR); y = librosa.load(k["soubor"], sr=SR)[0][:b-a]; y = y*10**((sila(mono[a:b], SR)-sila(y, SR))/20); f = int(.03*SR); y[:f] *= np.linspace(0, 1, f); y[-f:] *= np.linspace(1, 0, f); new[a:a+len(y)] += y

@@ -30,8 +30,8 @@ Bezplatné denní limity jsou malé. HTTP 429 = vyčerpáno, skripty zkusí dal�
 
 ## 2. Projekt
 Založ složku projektu mimo tenhle repozitář, zkopíruj do ní `priklad/` a uprav:
-- `serial.json`: `postavy` (popis hlasu anglicky pro návrh, zkušební věta, případně stálý `efekt`: `televize`, `monstrum`, `duch`, `plna_pusa`), `nalady` („postava|nálada“ → název hlasu), `emoce` (jak má Gemini větu zahrát), `vzory6` (šest vět pro živý hlas), `kriky_predlohy`, `vyslovnost`.
-- `work/<id>/dil.json`: `prostory` (od které sekundy je scéna v `pokoj`, `chodba`, `venku`) a `pisnicky` (nedabují se).
+- `serial.json`: `postavy` (popis hlasu anglicky pro návrh, zkušební věta, případně stálý `efekt`: `televize`, `vysílačka`, `monstrum`, `duch`, `plna_pusa`), `nalady` („postava|nálada“ → název hlasu), `emoce` (jak má Gemini větu zahrát), `vzory6` (šest vět pro živý hlas), `kriky_predlohy`, `vyslovnost`.
+- `work/<id>/dil.json`: `prostory` (od které sekundy je scéna v `pokoj`, `chodba`, `venku`; vlastní jméno, třeba `štáb`, potřebuje `dab <id> prostor`) a `pisnicky` (nedabují se).
 
 Všechny příkazy se spouští ze složky projektu. `dab` = `bash <cesta ke skillu>/scripts/dab.sh`. Dlouhé kroky navazují tam, kde skončily.
 
@@ -67,6 +67,8 @@ Hlas od Gemini nepřevlékej přes Seed-VC, převod srazí živost zhruba na pol
    - **klid** (bez nálady): `dab <id> klid`, slabé znovu `dab <id> oprav` (další kolo s jiným číslem: `oprav 200`),
    - **emoce** (nálada vedoucí na hlas `g-…`): nejdřív volba podle kapitoly 5, pak `dab <id> emoce` a `dab <id> vyber`,
    - **křik a bojové pokřiky**: `dab <id> kriky-hledej`, křiky s postavami zapiš do `work/<id>/kriky.json` a spusť `dab <id> kriky`. Původní křik se převlékne do hlasu naší postavy. Úseky označené `podezrely` do `kriky.json` rovnou nedávej: bývá to zbytek výbuchu a převod z něj udělá falešné slovo. Pusť uživateli `kriky-podezrele.wav` (zazní v pořadí výpisu) a zeptej se, kde někdo opravdu křičí. Vynechané místo zůstane jako v originále.
+   - **projev podle originálu**: `dab <id> herectvi` pustí Gemini původní hlasy větu po větě a vypíše, kde herec hraje jinak než naše nálada (křik, šepot, zděšení). Spusť ho po `oddel` a `scenar`, před namlouváním. Vysílačku občas hlásí falešně, ověř ji podle obrazu.
+   - **ozvěna podle originálu**: `dab <id> prostor` změří, jak dlouho v každém prostředí doznívá původní řeč, a stejnou ozvěnu dá dabingu. Spusť ho po namluvení, před mícháním. Hranice prostředí ověř podle obrazu, stejné místo pojmenuj stejně.
    - **efekty podle originálu**: `dab <id> efekty` změří, komu hlas v originále doznívá déle než běžným postavám (duch, jeskyně, příšera), a odhadne sílu. Takové postavě přidej efekt v `serial.json`. `dab <id> efekty <postava> [půltóny]` vypíše profil barvy a dozvuku, který se dá vložit jako `"efekt": {...}`; příšeře hlas i sniž (půltóny záporně). Televizi ani telefon měření nepozná, sílu odhaduje jen zhruba a potřebuje aspoň tři věty. Výsledek vždy pusť uživateli.
 7. `dab <id> ukazka clips/<id>.mp4 60 90 ukazka.mp4` smíchá jen kus. Ukaž ho uživateli dřív než celý díl.
 8. `dab <id> mix clips/<id>.mp4 vystup/<id>.mp4` a `dab <id> kontrola vystup/<id>.mp4`. Věty na předělání smaž z `work/<id>/omni/` a namluv znovu.

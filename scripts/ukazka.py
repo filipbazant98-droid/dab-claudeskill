@@ -8,7 +8,7 @@ posun = lambda l: {**l, **{k: round(l[k]-A, 3) for k in ("od", "do", "max") if k
 L = []
 for i, l in enumerate(J["repliky"]):
     if uvnitr(l): shutil.copy(f"{z}/omni/{i:02}.wav", f"{c}/omni/{len(L):02}.wav"); L.append(posun(l))
-J.update(repliky=L, kriky=[posun(k) for k in J.get("kriky", []) if uvnitr(k)], prostory=[[t-A, p] for t, p in J.get("prostory", [])])
+J.update(repliky=L, kriky=[posun(k) for k in J.get("kriky", []) if uvnitr(k)], prostory=[[p[0]-A, *p[1:]] for p in J.get("prostory", [])])
 json.dump(J, open(c+"/repliky.json", "w"), ensure_ascii=False)
 for f in ("orig", "podklad"):
     r = sf.info(f"{z}/sep/{f}.wav").samplerate; y = sf.read(f"{z}/sep/{f}.wav", start=int(A*r), stop=int(B*r))[0]; sf.write(f"{c}/sep/{f}.wav", y, r)

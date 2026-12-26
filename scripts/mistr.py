@@ -21,9 +21,10 @@ def pauza(y, sr, text):
     """O kolik sekund je nejdelší ticho uvnitř věty delší, než dává smysl: s interpunkcí uvnitř 0,7 s, bez ní 0,3 s."""
     k = sr//100; e = np.array([np.sqrt(np.mean(y[a:a+k]**2)) for a in range(0, max(1, len(y)-k), k)]); h = np.flatnonzero(e > e.max()*10**(-35/20)); d = np.diff(h).max() if len(h) > 1 else 0
     return max(0., d/100-(.7 if any(c in ",.;:!?…" for c in text.rstrip(" .,!?…")) else .3))
-PROSTOR = {"pokoj": (.045, .008, .16), "chodba": (.11, .012, .2), "venku": (.03, .045, .07)}  # doznívání s, první odraz s, síla
+PROSTOR = {"pokoj": (.045, .008, .16), "chodba": (.11, .012, .2), "venku": (.03, .045, 0)}  # doznívání s, první odraz s, síla; venku originál nedoznívá, dřívější 0,07 znělo jako místnost
 def odraz(y, sr, kde):
-    doz, prvni, sila = PROSTOR[kde]; T = np.arange(int((prvni+5*doz)*sr))/sr
+    """Dozvuk prostředí: jméno z PROSTOR, nebo přímo síla změřená z originálu (prostor.py)."""
+    doz, prvni, sila = PROSTOR[kde] if kde in PROSTOR else (*PROSTOR["pokoj"][:2], kde); T = np.arange(int((prvni+5*doz)*sr))/sr
     ir = np.convolve(np.random.default_rng(0).standard_normal(len(T)), np.ones(9)/9, "same")*np.exp(-T/doz)*(T > prvni); ir /= np.sqrt((ir**2).sum())
     return sila*fftconvolve(y, ir.astype(np.float32))[:len(y)]
 def okna(L, hlas, sr, nejvic=.5):
