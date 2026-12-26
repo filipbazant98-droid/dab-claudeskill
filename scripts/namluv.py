@@ -10,10 +10,10 @@ for i, l in enumerate(json.load(open(w+"/repliky.json"))["repliky"]):
     k = l["kdo"]+("-"+l["nalada"] if "nalada" in l else ""); cesta = f"{w}/omni/{i:02}.wav"
     if (only and i not in only) or ("chybi" in a and os.path.exists(cesta)) or ("oprav" not in a and i not in only and J[l["kdo"]].get("zamceno") and os.path.exists(cesta)): continue
     if k not in hlasy: hlasy[k] = m.create_voice_clone_prompt(ref_audio=H+k+".wav", ref_text=J[k]["text_nahravky"]), _f0(librosa.load(H+k+".wav", sr=24000)[0], 24000)[2]
-    pr, stred = hlasy[k]; cil = d = l["do"]-l["od"]; best = None
+    pr, stred = hlasy[k]; cil = d = min(l["do"]-l["od"], max(1, len(l["text"])/8)); best = None  # delší čas, než věta unese, model vyplní mumláním
     def znamka(y):
         q = klid(y, stred, cil, l["text"], l.get("vzor"), "zivy" in J[k]); c = srozumitelnost(y, l["text"]) if q[1] else 0
-        u = dozneni(y); z = dojezd(y, 24000); p = pauza(y, 24000, l["text"]); return q[0]+8*(1-c)+20*(u > -35)+6*(z < 40)+10*p+50*(c == 0), {**q[1], "rozumět": round(c, 2), "konec dB": round(float(u)), "dojezd": z, "pauza": round(p, 2)}
+        u = dozneni(y); z = dojezd(y, 24000); p = pauza(y, 24000, l["text"]); return q[0]+8*(1-c)+5*((1-c)*len(l["text"]) > 4)+20*(u > -35)+6*(z < 40)+10*p+50*(c == 0), {**q[1], "rozumět": round(c, 2), "konec dB": round(float(u)), "dojezd": z, "pauza": round(p, 2)}
     if "oprav" in a:  # druhé kolo: jen slabé věty, nový pokus musí být lepší než dosavadní
         y = librosa.load(cesta, sr=24000)[0]; best = (*znamka(y), y, "původní")
         if best[0] < 2.5: continue
