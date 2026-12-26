@@ -70,6 +70,7 @@ Hlas od Gemini nepřevlékej přes Seed-VC, převod srazí živost zhruba na pol
    - **efekty podle originálu**: `dab <id> efekty` změří, komu hlas v originále doznívá déle než běžným postavám (duch, jeskyně, příšera), a odhadne sílu. Takové postavě přidej efekt v `serial.json`. `dab <id> efekty <postava> [půltóny]` vypíše profil barvy a dozvuku, který se dá vložit jako `"efekt": {...}`; příšeře hlas i sniž (půltóny záporně). Televizi ani telefon měření nepozná, sílu odhaduje jen zhruba a potřebuje aspoň tři věty. Výsledek vždy pusť uživateli.
 7. `dab <id> ukazka clips/<id>.mp4 60 90 ukazka.mp4` smíchá jen kus. Ukaž ho uživateli dřív než celý díl.
 8. `dab <id> mix clips/<id>.mp4 vystup/<id>.mp4` a `dab <id> kontrola vystup/<id>.mp4`. Věty na předělání smaž z `work/<id>/omni/` a namluv znovu.
+9. **Nápisy v obraze** (místo, rok, jména a hodnosti, dopisy): projdi video po scénách, nápisy přelož a zapiš do `work/<id>/napisy.txt` jako `od|do|text|x|y` (střed v procentech obrazu, `\n` = nový řádek). Dej je přes původní nápis, když ho mají nahradit, nebo těsně pod něj. `dab <id> napisy vystup/<id>.mp4 vystup/<id>-napisy.mp4` je vloží, zvuk nemění. Jména a místa piš stejně jako v překladu, nečitelný nápis nehádej a zeptej se uživatele. Ukázku každého nápisu mu pošli jako obrázek.
 
 ## 5. Kdo zahraje emoci: volba uživatele
 Gemini hraje živě, ale umí vnést cizí přízvuk a hlas, který nesedí k postavě. S2 Pro mluví plynule rovnou hlasem postavy, ale křik mívá slabší. Co je lepší, se liší podle emoce, proto **rozhoduje uživatel, ne ty**:
