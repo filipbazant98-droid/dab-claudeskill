@@ -1,7 +1,8 @@
 """Předlohy emocí ze serial.json: vzory_emoci.py zahraj [jméno ...] nechá Gemini zahrát větu do gemini/vzory/ a připraví úkoly pro prevod.py; vzory_emoci.py uloz přidá převlečené hlasy k postavám jako <postava>-g-<emoce>. Hotové přeskočí, denní limit je malý."""
 import json, os, sys
 from gmluv import zahraj
-C = "Rodilý český dabér z Prahy, čistá česká výslovnost, přízvuk vždy na první slabice, bez cizího přízvuku. Každé slovo zřetelné, žádné vzdechy ani chrčení. "
+CESKY = "Rodilý český dabér z Prahy, čistá česká výslovnost, přízvuk vždy na první slabice, bez cizího přízvuku. Každé slovo zřetelné. "
+C = CESKY+"Žádné vzdechy ani chrčení. "  # pro jednotlivé věty; ve vzorech hlasu (vzor6.py) jsou nádechy naopak žádoucí
 D = os.path.abspath("gemini/vzory")+"/"; H = os.path.abspath("hlasy-postav")+"/"
 if __name__ == "__main__":
     V = json.load(open("serial.json"))["emoce"]; os.makedirs(D, exist_ok=True)

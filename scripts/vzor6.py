@@ -2,16 +2,17 @@
 import difflib, json, os, shutil, subprocess, sys, unicodedata
 import numpy as np
 from gmluv import zahraj
-from vzory_emoci import C
-from nalady import NALADY, SADY, TEXTY
+from vzory_emoci import CESKY
+from nalady import NALADY, SADY, SITUACE, TEXTY
 M = ("gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts", "gemini-2.5-flash-preview-tts"); J = "Nálada po celou dobu jediná: "
+HRA = CESKY+"Mluví k živému člověku, nečte. Tempo se mění podle toho, co cítí, někde zaváhá nebo se zadrhne, mezi myšlenkami se slyšitelně nadechne. Věty na sebe navazují a pauzy mezi nimi jsou přirozené, každá jinak dlouhá. "
 def zadani(k, S):
     """Zadání nahrávky; <postava>-g-<nálada> převezme hlas i rychlost základu a věty nálady z nalady.py, vlastní zápis ve "vzory6" má přednost. Další nálady přidá serial.json v "nalady_hry"."""
     V = S.get("vzory6", {})
     R = " "+S["rezie"][k] if k in S.get("rezie", {}) else ""  # přesný pokyn podle originálu, viz rezie.py
     if k in V: return {**({"text": TEXTY[k.rsplit("-g-", 1)[1]]} if "-g-" in k and k.rsplit("-g-", 1)[1] in TEXTY else {}), **V[k], "styl": V[k]["styl"]+R}
     p, n = k.rsplit("-g-", 1); v = V[p]; assert J in v["styl"], f"{p}: styl má končit „{J}…“"
-    return {**v, "text": TEXTY.get(n, v["text"]), "styl": v["styl"].split(J)[0]+"Hlas, věk i barva zůstávají přesně stejné jako v klidu, mění se jen hra. "+J+{**NALADY, **S.get("nalady_hry", {})}[n]+R}
+    return {**v, "text": TEXTY.get(n, v["text"]), "styl": v["styl"].split(J)[0]+"Hlas, věk i barva zůstávají přesně stejné jako v klidu, mění se jen hra. "+J+{**NALADY, **S.get("nalady_hry", {})}[n]+(" "+SITUACE[n] if n in SITUACE else "")+R}
 def modely(v): return [v["model"]] if "model" in v else M  # týž hlas zní u každého modelu jinak, schválený se proto dá připnout
 assert modely({}) == M and modely({"model": "x"}) == ["x"]
 def rozepis(a):
@@ -55,7 +56,7 @@ def nahraj_spolu(k, S, K):
     """Jeden dotaz na všechny nálady, hlas se mezi nimi nemá kde změnit. Uloží je do gemini/vzor6/ jako samostatné vzory i s textem; klid uloží jen postavě, která ještě žádný nemá, schválený hlas nepřepíše."""
     import librosa, soundfile as sf; from faster_whisper import WhisperModel; from herec import strih
     P = spolu(k); z = f"gemini/vzor6/{k}.wav"; Z = [zadani(x, S) for x in P]; Z[0]["text"] = TEXTY["klid"]; v = Z[0]; prvni = K.get(P[0])
-    U = C+"Hraje, nečte. Jeden herec v jedné nahrávce, od začátku do konce úplně stejný hlas, věk i barva, mění se jen hra. Mezi částmi dvě vteřiny ticha. "
+    U = HRA+"Jeden herec v jedné nahrávce, od začátku do konce úplně stejný hlas, věk i barva, mění se jen hra. Dvě vteřiny ticha jsou jen mezi částmi, uvnitř části ne. "
     for m in () if os.path.exists(z) else sorted((m for m in modely(v) if "model" in v or "lite" not in m), key=lambda x: x != prvni):  # lite v dlouhé nahrávce hru zplošťuje, křik ani šepot nezahraje
         try: zahraj(v["hlas"], U, [(x["styl"], x["text"]) for x in Z], z, m); K[k] = m; break
         except SystemExit as e: print(k, m, str(e)[-260:].replace("\n", " "), flush=True)
@@ -75,7 +76,7 @@ if __name__ == "__main__":
     for k in [k for k in A if "+" not in k]:
         v = zadani(k, S); r = rychlost(v); z = f"gemini/vzor6/{k}.wav"; prvni = K.get(k.rsplit("-g-", 1)[0])  # stejný hlas zní u každého modelu trochu jinak, nálady proto nejdřív zkusí model základu
         for m in () if os.path.exists(z) else sorted(modely(v), key=lambda x: x != prvni):
-            try: zahraj(v["hlas"], C+"Hraje, nečte. Věty jdou v jednom kuse, mezi nimi krátká pauza, pořád stejný hlas. "+v["styl"], v["text"], z, m); json.dump([v["text"]], open(z[:-3]+"json", "w"), ensure_ascii=False); K[k] = m; json.dump(K, open(p, "w"), ensure_ascii=False, indent=1); break
+            try: zahraj(v["hlas"], HRA+"Pořád stejný hlas. "+v["styl"], v["text"], z, m); json.dump([v["text"]], open(z[:-3]+"json", "w"), ensure_ascii=False); K[k] = m; json.dump(K, open(p, "w"), ensure_ascii=False, indent=1); break
             except SystemExit as e: print(k, m, str(e)[-260:].replace("\n", " "), flush=True)
         if not os.path.exists(z): chybi.append(k); continue
         if os.path.exists(z[:-3]+"json"): shutil.copy(z[:-3]+"json", f"ukazky-hlasu/{k}-g6.json")

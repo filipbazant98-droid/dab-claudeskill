@@ -22,6 +22,30 @@ NALADY = {"vztek": "opravdový vztek a zvýšený hlas, ale ne ječení.",
     "nevinne": "roztomilá nevinnost, měkce, sladce a zvědavě, s úsměvem v hlase, ale nepiští a nešišlá.",
     "nesmele": "nesmělá rozpačitost, mluví opatrně, hlas trochu zadrhne.",
     "zlomyslne": "zlomyslné uspokojení, vychutnává si cizí průšvih, v hlase je křivý úsměv."}
+# Kdy se nálada nejčastěji objeví: herec hraje situaci, z pouhého názvu emoce vyjde předčítání.
+SITUACE = {
+"vztek": "Stojí půl metru od bratra, který ho zradil. Drží se, aby nekřičel, ale s každou větou mu to jde hůř.",
+"agrese": "Zahnal do kouta člověka, který ublížil jeho rodině. Jde pomalu k němu a ví, že ten druhý nemá kam utéct.",
+"smutek": "Sedí večer sám v prázdném bytě vedle kamaráda, týden po pohřbu. Dívá se na věci, které po zemřelém zbyly.",
+"strach": "Schovává se s kamarádem ve tmě ve sklepě a nad hlavou jim někdo cizí chodí po domě.",
+"lek": "Vyjde s kamarádem na kopec a poprvé v životě uvidí na nebi něco, co podle všech nemůže existovat.",
+"radost": "Po letech se otevřou dveře a stojí v nich člověk, o kterém si všichni mysleli, že se nevrátí. Běží mu naproti.",
+"krik": "Stojí na druhém břehu rozbouřené řeky a lidé naproti nevidí, že za nimi hoří dům. Musí je překřičet.",
+"slabe": "Leží zraněný na zemi, kamarád ho drží za ruku a on ví, že na dlouhé řeči už nemá sílu.",
+"sepot": "Krčí se s kamarádem za skříní, stráž stojí dva metry od nich. Mluví mu přímo do ucha.",
+"ironie": "Kamarád už potřetí pokazil tutéž věc a čeká pochvalu. Opře se o zeď a dívá se na tu spoušť.",
+"znechuceni": "Otevře cizí ledničku po měsíci bez proudu a hostitel mu z ní s úsměvem nabídne večeři.",
+"unava": "Je pět ráno, druhou noc nespí a kolega po něm chce, aby prošel ještě jeden papír.",
+"rozkaz": "Stojí před nastoupenou četou, za minutu se vyráží a každé nejasné slovo by někoho stálo život.",
+"panika": "Je uvnitř hořícího domu, nevidí na krok a nemůže najít dveře. Volá na každého, kdo by ho mohl slyšet.",
+"zoufalstvi": "Klečí na chodbě nemocnice vedle své malé sestry a prosí lékaře, který už odchází.",
+"odhodlani": "Všichni mu to rozmlouvají, i jeho velitel. Stojí mu tváří v tvář, kolena se mu třesou, ale neustoupí.",
+"hruza": "Přijde domů a místo vesnice najde jen popel. Mluví sotva slyšitelně k tomu, kdo stojí vedle něj.",
+"smich": "Sedí s kamarády u stolu a vypráví jim, co se dnes stalo. Pokaždé, když se nadechne, rozesměje se znovu.",
+"neha": "Sedí v noci na posteli u dítěte, které se probudilo ze zlého snu, a hladí ho po vlasech.",
+"nevinne": "Stojí před cizím hodným strýčkem, houpe se na špičkách, dívá se na něj velkýma očima a moc chce, aby ho měl rád.",
+"nesmele": "Poprvé zaklepe na dveře přísného šéfa, stojí na prahu a neví, kam s rukama.",
+"zlomyslne": "Soupeř, který se mu roky smál, právě o všechno přišel. Přijde za ním a každé slovo si užívá."}
 # Silné nálady jdou hned po klidu, na konci dlouhé nahrávky křik slábne.
 SADY = {"hlasite": ["krik", "panika", "rozkaz", "vztek"], "bolest": ["zoufalstvi", "odhodlani", "strach", "slabe"], "chlad": ["agrese", "znechuceni", "ironie", "zlomyslne"],
     "vlidne": ["nevinne", "radost", "smich", "lek", "neha"], "tiche": ["sepot", "hruza", "nesmele", "smutek", "unava"]}
@@ -67,5 +91,5 @@ def chybi(t): return sorted(VSE-hlasky(t))
 def vet(t): return len(re.findall(r"[.?!]+(?: |$)", t))
 assert "ch" not in chybi("chleba") and "ř" in chybi("rybník") and vet("Ahoj! Jak je? Dobře.") == 3
 for _n, _t in TEXTY.items(): assert not chybi(_t) and 5 <= vet(_t) <= 8, f"{_n}: chybí {chybi(_t)}, vět {vet(_t)}"
-assert sorted(sum(SADY.values(), [])) == sorted(NALADY) and set(TEXTY) == {"klid", *NALADY} and not set(SADY) & set(NALADY)
+assert sorted(sum(SADY.values(), [])) == sorted(NALADY) and set(TEXTY) == {"klid", *NALADY} and not set(SADY) & set(NALADY) and set(SITUACE) == set(NALADY)
 if __name__ == "__main__": print(len(TEXTY), "textů v pořádku,", {n: len(t.split()) for n, t in TEXTY.items()})
