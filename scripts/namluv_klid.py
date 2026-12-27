@@ -70,6 +70,10 @@ def srozumitelnost(y, text):
     t = "".join(q.text for q in _w.transcribe(librosa.resample(np.asarray(y, np.float32), orig_sr=24000, target_sr=16000), language="cs", temperature=0, max_new_tokens=200)[0])
     if je_ocas(t, text): return 0.  # neodstřižené „Dobře“; samotná shoda ho v delší větě nepozná
     return difflib.SequenceMatcher(None, _holy(text), _holy(t)).ratio()
+def znamka(y, stred, d, text, vzor=None, zivy=False):
+    """Celková známka pokusu (menší je lepší) a z čeho se skládá."""
+    q = klid(y, stred, d, text, vzor, zivy); c = srozumitelnost(y, text) if q[1] else 0
+    u = dozneni(y); z = dojezd(y, 24000); p = pauza(y, 24000, text); return q[0]+8*(1-c)+5*((1-c)*len(text) > 4)+20*(u > -35)+6*(z < 40)+10*p+50*(c == 0), {**q[1], "rozumět": round(c, 2), "konec dB": round(float(u)), "dojezd": z, "pauza": round(p, 2)}
 if __name__ == "__main__":
     assert KRATKY_KONEC.search("Chtěl jsem po vás hodně, co?") and not KRATKY_KONEC.search("dojdeme do země zaslíbené!")
     veta = lambda r: np.sin(np.cumsum(2*np.pi*220*2**(r/24*np.sin(np.arange(48000)/6000))/24000)); z_ = lambda r, ziv: klid(veta(r), 12*np.log2(2.2), 2, "Věta...", zivy=ziv)[0]; assert z_(14, True) < z_(2, True) and z_(14, True) < z_(14, False)  # živý vzor chce melodii
