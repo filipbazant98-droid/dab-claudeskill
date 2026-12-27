@@ -23,7 +23,7 @@ Pak v Claude Code napiš třeba „nadabuj mi tohle video do češtiny“. Claud
 Hudba a efekty zůstávají z originálu, odstraní se jen původní hlasy. Celý postup je v [SKILL.md](SKILL.md).
 
 ## Co čekat
-- Bez grafické karty trvá dvacetiminutový díl dny.
+- **Dvacetiminutový díl trvá několik dní, hlavně kvůli bezplatnému limitu Gemini.** Lepší hlasový model dovolí zdarma jen kolem deseti nahrávek denně, a dokud nejsou nahrané a schválené hlasy a nálady postav, zbylé věty čekají. Samotné namluvení dílu (asi 250 vět) zabere bez grafické karty ještě zhruba 15 hodin čistého času.
 - Potřebuješ aspoň 16 GB RAM, desítky GB na disku a `git`, `curl`, `ffmpeg`, `uv`, `cmake`, `g++`.
 - Zkoušeno na Linuxu.
 

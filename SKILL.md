@@ -1,6 +1,6 @@
 ---
 name: dab
-description: Český AI dabing anime a videí s více postavami a emocemi. Použij, když uživatel chce nadabovat video, seriál nebo scénu do češtiny vlastními navrženými hlasy, včetně emocí, křiku, efektů a mixu do původní hudby. Klidné věty mluví místně OmniVoice, emoce hraje Gemini nebo místní S2 Pro podle toho, co uživatel vybere poslechem.
+description: Český AI dabing anime a videí s více postavami a emocemi. Použij, když uživatel chce nadabovat video, seriál nebo scénu do češtiny vlastními navrženými hlasy, včetně emocí, křiku, efektů a mixu do původní hudby. Klidné věty mluví místně OmniVoice, emoce hraje Gemini nebo místní S2 Pro podle toho, co uživatel vybere poslechem. Celý díl trvá několik dní, hlavně kvůli bezplatnému dennímu limitu Gemini.
 ---
 # dab++: český AI dabing s emocemi
 
@@ -24,7 +24,7 @@ Mluv s uživatelem česky, stručně a lidsky. Zvuk neslyšíš: měř, ukazuj a
 3. **Klíč nikdy nechtěj do chatu** a nezapisuj ho do souboru, logu, commitu ani paměti. Když ho tam uživatel přesto vloží, nepoužij ho, neopakuj a poraď mu ho v AI Studiu smazat a vytvořit nový.
 4. Bez klíče funguje vše kromě emocí od Gemini a výběru poslechem. Emoce pak nech celé na S2 Pro: `dab <id> volba-zapis zbytek`.
 
-Bezplatné denní limity jsou malé. HTTP 429 = vyčerpáno, skripty zkusí další modely, jinak počkej na další den. Bezpečnostní filtry Googlu neobcházej.
+Bezplatné denní limity jsou malé (kolem deseti nahrávek denně na lepší hlasový model), dvacetiminutový díl proto trvá několik dní. Řekni to uživateli hned na začátku. HTTP 429 = vyčerpáno, skripty zkusí další modely, jinak počkej na další den. Bezpečnostní filtry Googlu neobcházej.
 
 **Instalace.** `bash scripts/nainstaluj.sh` připraví prostředí a modely v `~/.dab` (desítky GB, potřebuje `git curl ffmpeg uv cmake g++`). Uživateli předem řekni, že S2 Pro se sestavuje z cizího raného projektu s2.cpp a že je i OmniVoice jen pro nekomerční použití. Pak `bash scripts/test.sh`. Bez grafické karty počítej u dvacetiminutového dílu s dny práce, 16 GB RAM je minimum a běžet smí jen jedna těžká úloha najednou.
 
