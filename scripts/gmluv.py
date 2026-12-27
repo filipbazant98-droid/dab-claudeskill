@@ -19,8 +19,11 @@ def zvuk(o):
         z = zvuk(x)
         if z: return z
 def zahraj(hlas, styl, veta, ven, model="gemini-3.8-flash-tts"):
-    if "2.5" in model: o = volej(f"models/{model}:generateContent", {"contents": [{"parts": [{"text": f"{styl} Řekni přesně tohle: {veta}"}]}], "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": hlas}}}}})  # starší model nezná styl v anotaci
-    else: o = volej("interactions", {"model": model, "input": [{"type": "text", "text": veta, "annotations": [{"type": "speech_metadata", "style": styl}]}], "response_format": {"type": "audio"}, "generation_config": {"speech_config": [{"voice": hlas}]}})
+    """veta může být i seznam [(jak to zahrát, text)]: víc částí s jinou hrou v jedné nahrávce jedním hlasem."""
+    casti = [(styl+t, x) for t, x in veta] if isinstance(veta, list) else [(styl, veta)]
+    if isinstance(veta, list): veta = "\n\n".join(f"[{t}]\n{x}" for t, x in veta); styl += " Pokyny v hranatých závorkách nečti, jen podle nich změň hru."
+    if "2.5" in model: o = volej(f"models/{model}:generateContent", {"contents": [{"parts": [{"text": f"{styl} Řekni přesně tohle: {veta}"}]}], "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": hlas}}}}}, 300)  # starší model nezná styl v anotaci
+    else: o = volej("interactions", {"model": model, "input": [{"type": "text", "text": x, "annotations": [{"type": "speech_metadata", "style": t}]} for t, x in casti], "response_format": {"type": "audio"}, "generation_config": {"speech_config": [{"voice": hlas}]}}, 300)
     b = zvuk(o)
     if not b: raise SystemExit("bez zvuku "+json.dumps(o)[:500])
     vstup = [] if b[:4] == b"RIFF" else ["-f", "s16le", "-ar", "24000", "-ac", "1"]

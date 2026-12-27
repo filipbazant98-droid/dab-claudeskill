@@ -13,7 +13,7 @@ E
 }
 case ${1:-} in
 hlasy) "$OMNI" "$S/hlasy.py" navrhni "${@:2}"; exit;;
-vzor6) "$MIX" "$S/vzor6.py" "${@:2}"; exit;;
+vzor6) "$OMNI" "$S/vzor6.py" "${@:2}"; exit;;
 stejny-hlas) "$D/venv-prevod/bin/python" "$S/stejny_hlas.py" "${@:2}"; exit;;
 prizvuk) "$OMNI" "$S/prizvuk.py" "${@:2}"; exit;;
 uloz-hlas) "$MIX" "$S/hlasy.py" uloz "$2" "$3"; exit;;
