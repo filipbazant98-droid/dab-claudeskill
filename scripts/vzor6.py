@@ -16,9 +16,10 @@ NALADY = {"vztek": "opravdový vztek a zvýšený hlas, ale ne ječení.",
 def zadani(k, S):
     """Zadání nahrávky; <postava>-g-<nálada> bez vlastního zápisu převezme hlas, věty i rychlost základu. Další nálady přidá serial.json v "nalady_hry"."""
     V = S.get("vzory6", {})
-    if k in V: return V[k]
+    R = " "+S["rezie"][k] if k in S.get("rezie", {}) else ""  # přesný pokyn podle originálu, viz rezie.py
+    if k in V: return {**V[k], "styl": V[k]["styl"]+R}
     p, n = k.rsplit("-g-", 1); v = V[p]; assert J in v["styl"], f"{p}: styl má končit „{J}…“"
-    return {**v, "styl": v["styl"].split(J)[0]+"Hlas, věk i barva zůstávají přesně stejné jako v klidu, mění se jen hra. "+J+{**NALADY, **S.get("nalady_hry", {})}[n]+(" "+S["rezie"][k] if k in S.get("rezie", {}) else "")}  # režie: přesný pokyn podle originálu, viz rezie.py
+    return {**v, "styl": v["styl"].split(J)[0]+"Hlas, věk i barva zůstávají přesně stejné jako v klidu, mění se jen hra. "+J+{**NALADY, **S.get("nalady_hry", {})}[n]+R}
 def modely(v): return [v["model"]] if "model" in v else M  # týž hlas zní u každého modelu jinak, schválený se proto dá připnout
 assert modely({}) == M and modely({"model": "x"}) == ["x"]
 def rozepis(a, S): return [x for k in a for x in ([k+"-"+n for n in {**NALADY, **S.get("nalady_hry", {})}] if k.endswith("-g") else [k])]

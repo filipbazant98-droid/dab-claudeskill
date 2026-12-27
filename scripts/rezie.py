@@ -19,7 +19,7 @@ assert vety([{"kdo": "A", "nalada": "g-x"}, {"kdo": "A"}], "A-g-x") == [0]
 def ptej(*a):
     for m in MODELY:
         try: return cti(zeptej(*a, m))
-        except SystemExit as e: chyba = str(e)[:300]; print(m, chyba.replace("\n", " "), flush=True)
+        except (SystemExit, OSError) as e: chyba = str(e)[:300]; print(m, chyba.replace("\n", " "), flush=True)
     raise SystemExit(chyba)
 if __name__ == "__main__":
     w = f"work/{sys.argv[1]}/"; K = sys.argv[2:]; kontrola = K[0] == "kontrola"; K = K[kontrola:]
@@ -34,7 +34,7 @@ if __name__ == "__main__":
         if kontrola:
             for k in N: print(k, json.dumps(ptej(KONTROLA, [("Schválený klidný hlas:", schvaleny(p)), (prani(k)+" Původní herec:", puvodni(k)), ("Nová nálada:", mp3(librosa.load(f"ukazky-hlasu/{k}-g6.wav", sr=SR)[0]))]), ensure_ascii=False), flush=True)
             continue
-        o = ptej(UKOL, [(f"Schválený klidný hlas, postava {p}. {S.get('vzory6', {}).get(p, {}).get('styl', '')}", schvaleny(p))]+[(prani(k)+"\nNaše věty: "+" ".join(L[i]["text"] for i in vety(L, k))+"\nPůvodní herec:", puvodni(k)) for k in N])
+        o = ptej(UKOL+" Klíče přesně: "+", ".join(N), [(f"Schválený klidný hlas, postava {p}. {S.get('vzory6', {}).get(p, {}).get('styl', '')}", schvaleny(p))]+[(prani(k)+"\nNaše věty: "+" ".join(L[i]["text"] for i in vety(L, k))+"\nPůvodní herec:", puvodni(k)) for k in N])
         assert set(N) <= set(o), f"chybí {set(N)-set(o)}"
         S = json.load(open("serial.json")); S.setdefault("rezie", {}).update({k: o[k] for k in N}); json.dump(S, open("serial.json.nove", "w"), ensure_ascii=False, indent=1); os.replace("serial.json.nove", "serial.json")
         for k in N: print(k, "|", o[k], flush=True)
