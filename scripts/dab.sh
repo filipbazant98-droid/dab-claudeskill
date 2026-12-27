@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Spouští kroky dabingu ze složky projektu (tam, kde je serial.json). Dá se pustit znovu, hotové přeskočí.
 #   dab.sh hlasy [postava ...] | uloz-hlas <postava> <1|2|g6> | vzor6 [postava ...] | prizvuk <nahrávka.wav ...> | stejny-hlas <postava ...> | emoce-vzory [jméno ...]
-#   dab.sh <id> oddel|scenar|vek [postava [čas záběru ...] ...]|hraj [postava ...]|klid|oprav|volba [výstup]|volba-zapis <1X 2Y 3=|zbytek>|emoce|vyber|herectvi [číslo ...]|prostor|efekty [postava] [půltóny]|kriky-hledej|kriky|mix <video> <výstup>|ukazka <video> <od> <do> <výstup>|kontrola <video>|napisy <video> <výstup>
+#   dab.sh <id> oddel|scenar|vek [postava [čas záběru ...] ...]|hraj [postava ...]|klid|oprav|volba [výstup]|volba-zapis <1X 2Y 3=|zbytek>|emoce|vyber|herectvi [číslo ...]|rezie [kontrola] <postava-g-nálada ...>|prostor|efekty [postava] [půltóny]|kriky-hledej|kriky|mix <video> <výstup>|ukazka <video> <od> <do> <výstup>|kontrola <video>|napisy <video> <výstup>
 set -euo pipefail
 S=$(cd "$(dirname "$0")" && pwd); D=${DAB_HOME:-$HOME/.dab}; MIX="$D/venv-mix/bin/python"; OMNI="$D/venv-omni/bin/python"; export HF_HUB_DISABLE_XET=1
 [ -f serial.json ] || { echo "Spusť ve složce projektu se serial.json (vzor je v priklad/)"; exit 1; }
@@ -36,6 +36,7 @@ emoce) V=$("$MIX" "$S/volba.py" "$I" vety); [ -z "$V" ] || { echo "Nejdřív vol
   V=$("$MIX" "$S/volba.py" "$I" gemini); [ -z "$V" ] || "$OMNI" -u "$S/kandidati.py" "$I" $V 8 4;;
 vyber) V=${1:-$(vety "$I" emoce)}; [ -z "$V" ] || "$MIX" "$S/vyber.py" "$I" $V;;
 herectvi) "$MIX" "$S/herectvi.py" "$I" "$@";;
+rezie) "$MIX" "$S/rezie.py" "$I" "$@";;
 prostor) "$MIX" "$S/prostor.py" "$I";;
 efekty) "$MIX" "$S/efekt_original.py" "$I" "$@";;
 kriky-hledej) "$MIX" "$S/krikyhledej.py" "$I";;

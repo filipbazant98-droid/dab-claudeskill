@@ -18,7 +18,7 @@ def zadani(k, S):
     V = S.get("vzory6", {})
     if k in V: return V[k]
     p, n = k.rsplit("-g-", 1); v = V[p]; assert J in v["styl"], f"{p}: styl má končit „{J}…“"
-    return {**v, "styl": v["styl"].split(J)[0]+"Hlas, věk i barva zůstávají přesně stejné jako v klidu, mění se jen hra. "+J+{**NALADY, **S.get("nalady_hry", {})}[n]}
+    return {**v, "styl": v["styl"].split(J)[0]+"Hlas, věk i barva zůstávají přesně stejné jako v klidu, mění se jen hra. "+J+{**NALADY, **S.get("nalady_hry", {})}[n]+(" "+S["rezie"][k] if k in S.get("rezie", {}) else "")}  # režie: přesný pokyn podle originálu, viz rezie.py
 def modely(v): return [v["model"]] if "model" in v else M  # týž hlas zní u každého modelu jinak, schválený se proto dá připnout
 assert modely({}) == M and modely({"model": "x"}) == ["x"]
 def rozepis(a, S): return [x for k in a for x in ([k+"-"+n for n in {**NALADY, **S.get("nalady_hry", {})}] if k.endswith("-g") else [k])]
@@ -26,7 +26,7 @@ def rychlost(v):
     """Rychlejší přehrání omladí hlas a zvýší ho bez kovového zvuku; víc než o pětinu už zní nepřirozeně."""
     r = float(v.get("rychlost", 1)); assert .85 <= r <= 1.2, f"rychlost {r} je mimo 0.85-1.2"; return r
 assert rychlost({}) == 1 and rychlost({"rychlost": 1.06}) == 1.06
-_S = {"vzory6": {"A": {"hlas": "X", "styl": "Kluk. "+J+"klid.", "text": "Ahoj."}}}; _z = zadani("A-g-vztek", _S)
+_S = {"vzory6": {"A": {"hlas": "X", "styl": "Kluk. "+J+"klid.", "text": "Ahoj."}}}; _z = zadani("A-g-vztek", _S); assert zadani("A-g-vztek", {**_S, "rezie": {"A-g-vztek": "Tiše."}})["styl"] == _z["styl"]+" Tiše."
 assert _z["hlas"] == "X" and _z["text"] == "Ahoj." and "vztek" in _z["styl"] and "klid." not in _z["styl"] and len(rozepis(["A", "A-g"], _S)) == 1+len(NALADY)
 if __name__ == "__main__":
     S = json.load(open("serial.json")); os.makedirs("gemini/vzor6", exist_ok=True); os.makedirs("ukazky-hlasu", exist_ok=True); chybi = []; p = "gemini/vzor6/modely.json"; K = json.load(open(p)) if os.path.exists(p) else {}
