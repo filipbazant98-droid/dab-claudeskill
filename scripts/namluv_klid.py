@@ -30,10 +30,12 @@ def vyslov(t):
 REZERVA = .35  # s navíc: když má model délku natěsno, usekne poslední slabiku
 CISTE = dict(num_step=32, class_temperature=.5, postprocess_output=False, pad_duration=0., fade_duration=0.)  # bez doběhu, ten by useknutý konec zamaskoval
 OCAS = " Dobře."
+KRATKY_KONEC = re.compile(r"[,.…?!–] *\w+\W*$")  # poslední slovo za pauzou („…, co?“) vypadá jako přívažek a přepis ho občas neslyší
 def mluv(m, text, pr, d, **kw):
     """Větu řekne se slovem navíc a to odstřihne: model řeč dotáhne až na konec okna a poslední slabiku utne, takhle utne ocas."""
     y = m.generate(text=text+OCAS, voice_clone_prompt=pr, language="cs", duration=d+REZERVA+.8, **{**CISTE, **kw})[0]
-    return uklid(bez_ocasu(librosa.effects.trim(y, top_db=38)[0]))
+    y = bez_ocasu(librosa.effects.trim(y, top_db=38)[0]); z = y if KRATKY_KONEC.search(text) else uklid(y, 1.2)
+    return z if len(z) == len(y) or srozumitelnost(z, text) >= srozumitelnost(y, text) else y
 def je_ocas(prepis, text=""):
     """Končí přepis pomocným slovem „dobře“, které v textu není?"""
     p = lambda t: difflib.SequenceMatcher(None, (_holy_slova(t) or [""])[-1], "dobre").ratio() >= .6 or (_holy_slova(t) or [""])[-1][:3] == "dob"; return p(prepis) and not p(text)  # přepis slyší i „drobt“
@@ -41,7 +43,7 @@ def _holy_slova(t): return re.sub("[^a-z ]", " ", unicodedata.normalize("NFD", t
 def bez_ocasu(y):
     """Najde pomocné „dobře“ přepisem a řízne v nejtišším místě před ním. Když tam ticho není, nechá ho být a větu vyřadí srozumitelnost()."""
     srozumitelnost(np.zeros(24000), "a"); W = [x for q in _w.transcribe(librosa.resample(y, orig_sr=24000, target_sr=16000), language="cs", temperature=0, word_timestamps=True)[0] for x in q.words]
-    if len(W) < 2 or not je_ocas(W[-1].word): return uklid(y, 1.2)
+    if len(W) < 2 or not je_ocas(W[-1].word): return y
     a, b = (int((x.start+x.end)/2*24000) for x in W[-2:]); e = np.convolve(y**2, np.ones(480)/480, "same"); c = a+int(np.argmin(e[a:b])) if b > a else 0
     if not c or e[c] > e.max()*10**(-3): return y
     z = y[:c].copy(); z[-240:] *= np.linspace(1, 0, 240); return z
@@ -52,12 +54,12 @@ def dozneni(y):
 def uklid(y, nejvic=.6):
     """Odstřihne zvuk, který model přidá po dořečené větě: krátký úsek za posledním tichem (aspoň 80 ms). Slova v něm nejsou, ověřuje volající přepisem."""
     h = 480; e = np.array([np.sqrt(np.mean(y[i:i+h]**2)) for i in range(0, len(y)-h+1, h)]); t = e < e.max()*10**(-45/20)
-    if len(t) < 8 or t[-1]: return y
-    b = len(t)-1
+    if len(t) < 8: return y
+    k = b = np.flatnonzero(~t)[-1]  # za přívažkem může být ještě ticho
     while b > 0 and not t[b]: b -= 1
     a = b
     while a > 0 and t[a]: a -= 1
-    return y[:(b+1)*h] if b-a >= 4 and a > 5 and (len(t)-1-b)*h/24000 <= nejvic else y
+    return y[:(b+1)*h] if b-a >= 4 and a > 5 and (k-b)*h/24000 <= nejvic else y
 _w = None
 def _holy(t): return re.sub("[^a-z]", "", unicodedata.normalize("NFD", t.lower()).encode("ascii", "ignore").decode())
 def srozumitelnost(y, text):
@@ -68,8 +70,9 @@ def srozumitelnost(y, text):
     if je_ocas(t, text): return 0.  # neodstřižené „Dobře“; samotná shoda ho v delší větě nepozná
     return difflib.SequenceMatcher(None, _holy(text), _holy(t)).ratio()
 if __name__ == "__main__":
+    assert KRATKY_KONEC.search("Chtěl jsem po vás hodně, co?") and not KRATKY_KONEC.search("dojdeme do země zaslíbené!")
     veta = lambda r: np.sin(np.cumsum(2*np.pi*220*2**(r/24*np.sin(np.arange(48000)/6000))/24000)); z_ = lambda r, ziv: klid(veta(r), 12*np.log2(2.2), 2, "Věta...", zivy=ziv)[0]; assert z_(14, True) < z_(2, True) and z_(14, True) < z_(14, False)  # živý vzor chce melodii
     s = np.sin(np.arange(24000)/20); assert dozneni(s) > -5 and dozneni(np.r_[s, np.zeros(2400)]) < -60
-    v = np.r_[s, np.zeros(4800), s[:4800]]; assert len(uklid(v)) <= 28800 and len(uklid(s)) == len(s) and len(uklid(np.r_[s, np.zeros(480), s[:4800]])) == 29280  # přívažek pryč, souvislá řeč a krátká mezera zůstávají
+    v = np.r_[s, np.zeros(4800), s[:4800]]; assert len(uklid(v)) <= 28800 and len(uklid(np.r_[v, np.zeros(2400)])) <= 28800 and len(uklid(s)) == len(s) and len(uklid(np.r_[s, np.zeros(480), s[:4800]])) == 29280  # přívažek pryč, souvislá řeč a krátká mezera zůstávají
     assert je_ocas("Podle svědků dobře.", "Podle svědků") and not je_ocas("Tak dobře.", "Tak dobře.") and not je_ocas("", "a") and je_ocas("a šiny gamy. Drobt.", "A šinigami.")
     VYSLOVNOST.update({"Joe": "Džou"}); assert vyslov("Ahoj Joe") == "Ahoj Džou"
