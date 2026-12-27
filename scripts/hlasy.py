@@ -8,7 +8,9 @@ def uloz(k, text, soubor, zivy=False):
     J[k] = {"soubor": k+".wav", "text_nahravky": text, **({"zivy": 1} if zivy else {})}; json.dump(J, open(p, "w"), ensure_ascii=False, indent=1); print("hlas uložen:", k)
 if __name__ == "__main__":
     S = json.load(open("serial.json")); P = S["postavy"]
-    if sys.argv[1] == "uloz": k, n = sys.argv[2:4]; g = n == "g6"; uloz(k, (zadani(k, S) if g else P[k])["text"], f"ukazky-hlasu/{k}-{n}.wav", g); sys.exit()
+    if sys.argv[1] == "uloz":
+        k, n = sys.argv[2:4]; g = n == "g6"; f = f"ukazky-hlasu/{k}-{n}"; j = f+".json"; assert not g or os.path.exists(j) or "-g-" not in k, f"{j} chybí: nahrávka je ze starší verze, zapiš do něj její text jako [\"...\"]"  # špatný text by OmniVoice naučil jiná slova
+        uloz(k, " ".join(json.load(open(j))) if g and os.path.exists(j) else (zadani(k, S) if g else P[k])["text"], f+".wav", g); sys.exit()
     import torch; from namluv_klid import nacti
     torch.set_num_threads(4); m = nacti(); os.makedirs("ukazky-hlasu", exist_ok=True)
     for k in sys.argv[2:] or P:
