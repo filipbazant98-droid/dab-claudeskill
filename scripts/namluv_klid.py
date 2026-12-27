@@ -44,8 +44,9 @@ def bez_ocasu(y):
     """Najde pomocné „dobře“ přepisem a řízne v nejtišším místě před ním. Když tam ticho není, nechá ho být a větu vyřadí srozumitelnost()."""
     srozumitelnost(np.zeros(24000), "a"); W = [x for q in _w.transcribe(librosa.resample(y, orig_sr=24000, target_sr=16000), language="cs", temperature=0, word_timestamps=True)[0] for x in q.words]
     if len(W) < 2 or not je_ocas(W[-1].word): return y
-    a, b = (int((x.start+x.end)/2*24000) for x in W[-2:]); e = np.convolve(y**2, np.ones(480)/480, "same"); c = a+int(np.argmin(e[a:b])) if b > a else 0
-    if not c or e[c] > e.max()*10**(-3): return y
+    a, b = int((W[-2].end-.03)*24000), int((W[-1].start+W[-1].end)/2*24000)  # ne už od půlky slova: ticho uvnitř „t“ by z „cesty“ udělalo „ces“
+    e = np.convolve(y**2, np.ones(480)/480, "same"); c = a+int(np.argmin(e[a:b])) if b > a else 0
+    if not c or e[c] > e.max()*10**(-2): return y
     z = y[:c].copy(); z[-240:] *= np.linspace(1, 0, 240); return z
 def dozneni(y):
     """Hladina posledních 60 ms proti nejhlasitějšímu místu (dB). Dořečená věta končí tichem, useknutá skoro naplno."""
