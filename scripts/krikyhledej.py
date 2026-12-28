@@ -9,7 +9,7 @@ w = f"work/{sys.argv[1]}/"; J = json.load(open(w+"repliky.json")); L = J["replik
 o = librosa.load(w+"sep/orig.wav", sr=SR)[0]; v = o-librosa.load(w+"sep/podklad.wav", sr=SR)[0]
 plno = sorted([(l["od"], l["max"]) for l in L]+[(k["od"], k["do"]) for k in J["kriky"]]+[tuple(p) for p in D.get("pisnicky", [])]+[(len(v)/SR, 1e9)]); p, V = 0, []
 for a, b in plno:
-    if a > p:
+    if a-p >= .35:  # kratší mezera nemůže křik obsahovat a prázdná shodí useky()
         for x, y in useky(v, p, a, pauza=.3):
             c = slice(int(x*SR), int(y*SR)); d = sila(v[c])
             if y-x >= .35 and d > -33.5: V.append({"od": float(x), "do": float(y), "db": round(float(d)), **({"podezrely": True} if podezrely(v[c], o[c]) else {})})
