@@ -17,10 +17,12 @@ for i, l in enumerate(json.load(open(w+"/repliky.json"))["repliky"]):
         if best[0] < 2.5: continue
     nejvic = int(a["oprav"]) if "oprav" in a else 6 if l["text"].endswith(("?", "?!")) else 4
     for pokus in range(nejvic+8):
-        if pokus >= nejvic and best[0] < 50: break  # navíc jen když má každý pokus zbylé „Dobře“  # otázka se povede jen občas
-        torch.manual_seed(seed+pokus); y = mluv(m, l["text"], pr, d, **({"class_temperature": .7} if "zivy" in J[k] else {}))
-        q = zn(y)
+        if pokus >= nejvic and best and best[0] < 50: break  # navíc jen když má každý pokus zbylé „Dobře“  # otázka se povede jen občas
+        torch.manual_seed(seed+pokus)
+        try: y = mluv(m, l["text"], pr, d, **({"class_temperature": .7} if "zivy" in J[k] else {})); q = zn(y)
+        except ValueError: continue  # model občas vrátí ticho nebo zvuk bez měřitelné výšky, jeden takový pokus nesmí shodit celou dávku
         if best is None or q[0] < best[0]: best = (*q, y, pokus)
         if best[0] < 1.8: break
         if "délka" in q[1]: d = cil*float(np.clip(d/cil/q[1]["délka"], .85, 1.25))  # délku ať trefí model, natahování hotové řeči je slyšet
+    if not best: print(i, k, "NEPOVEDLO SE, samé prázdné nahrávky", l["text"], flush=True); continue
     sf.write(cesta, best[2], 24000); print(i, k, "vybrán", best[3], best[1], l["text"], flush=True)
