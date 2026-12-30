@@ -7,7 +7,7 @@ torch.set_num_threads(4); w = f"work/{sys.argv[1]}/sep"
 class L(yaml.SafeLoader): pass
 L.add_constructor("tag:yaml.org,2002:python/tuple", lambda l, n: tuple(l.construct_sequence(n)))
 m = MelBandRoformer(**yaml.load(open(K+"configs/config_vocals_mel_band_roformer.yaml"), L)["model"])
-m.load_state_dict(torch.load(K+"MelBandRoformer.ckpt", map_location="cpu", weights_only=True)); m.eval()
+m.load_state_dict(torch.load(K+"MelBandRoformer.ckpt", map_location="cpu", weights_only=True)); m.eval(); ZAR = "cuda" if torch.cuda.is_available() else "cpu"; m.to(ZAR)
 x, sr = sf.read(f"{w}/orig.wav", dtype="float32", always_2d=True); assert sr == 44100 and x.shape[1] == 2, (sr, x.shape)
 cely = x
 if len(sys.argv) > 2:  # jen úsek, s 4 s navíc kvůli okrajům; zbytek souboru zůstává, jak byl
@@ -18,7 +18,7 @@ with torch.inference_mode():
     for a in range(0, n+H, H):
         k = X[:, a:a+C]
         if k.shape[1] < C: break
-        y = m(torch.from_numpy(k)[None])[0].numpy(); hlas[:, a:a+y.shape[1]] += y*okno[:y.shape[1]]; vaha[a:a+y.shape[1]] += okno[:y.shape[1]]
+        y = m(torch.from_numpy(k)[None].to(ZAR))[0].cpu().numpy(); hlas[:, a:a+y.shape[1]] += y*okno[:y.shape[1]]; vaha[a:a+y.shape[1]] += okno[:y.shape[1]]
         print(round(a/sr), "s", round(time.time()-t0), "s práce", flush=True)
 hlas = (hlas/np.maximum(vaha, 1e-6))[:, H:H+n]; p = x-hlas.T
 if len(sys.argv) > 2:

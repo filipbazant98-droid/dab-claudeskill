@@ -6,7 +6,10 @@ from mistr import dojezd, pauza
 def nacti():
     """OmniVoice s jazykovou částí v bfloat16: na procesoru s AMX 2,5x rychlejší než float32. Zvukový dekodér bfloat16 neumí, zůstává ve float32."""
     import torch; from omnivoice import OmniVoice
-    m = OmniVoice.from_pretrained("k2-fsa/OmniVoice", device_map="cpu", dtype=torch.float32); b = torch.bfloat16; m.llm.to(b); m.audio_heads.to(b)
+    if torch.cuda.is_available(): return OmniVoice.from_pretrained("k2-fsa/OmniVoice", device_map="cuda:0", dtype=torch.float16)
+    m = OmniVoice.from_pretrained("k2-fsa/OmniVoice", device_map="cpu", dtype=torch.float32); b = torch.bfloat16
+    if "amx_bf16" not in open("/proc/cpuinfo").read(): return m  # bez AMX se bfloat16 jen napodobuje: věta trvala 7 minut místo půl
+    m.llm.to(b); m.audio_heads.to(b)
     m.llm.register_forward_pre_hook(lambda _, a, k: (a, {**k, "inputs_embeds": k["inputs_embeds"].to(b)}), with_kwargs=True); return m
 def klid(y, stred, d, text, vzor=None, zivy=False):
     """Trest za neklidnou větu: daleko od běžné výšky postavy, velký rozkmit, nedořečený konec, jiná délka. Menší je lepší.
